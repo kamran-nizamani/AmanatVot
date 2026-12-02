@@ -54,7 +54,8 @@ export default function Home() {
         </nav>
         <div className="header-actions">
           <Link className="text-link" href="#research">Explore research</Link>
-          <Link className="button button-small button-outline" href="#contact">Project overview <span>↗</span></Link>
+          <Link className="text-link" href="/login">Sign in</Link>
+          <Link className="button button-small button-outline" href="/register">Register <span>↗</span></Link>
         </div>
       </header>
 
