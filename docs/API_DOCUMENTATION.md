@@ -1,39 +1,73 @@
-# API Documentation — Phase 1
+# API Documentation — Phase 2
 
 Base path: `/api/v1`
 
-## Implemented endpoints
+All state-changing authentication and administration requests require the CSRF token returned by `GET /auth/csrf` in the `X-CSRF-Token` header. The API uses an HttpOnly access cookie backed by a revocable server-side session record and credentialed CORS; the frontend must send `credentials: "include"`. Never store access tokens in localStorage.
 
-### GET `/health`
-Returns API liveness and non-secret service metadata.
+## Authentication
 
-Example:
+| Method | Endpoint | Purpose | Auth |
+|---|---|---|---|
+| GET | `/auth/csrf` | Issue a CSRF double-submit token | Public |
+| POST | `/auth/register` | Create voter account and pending voter registration | CSRF |
+| POST | `/auth/login` | Verify password and set HttpOnly access cookie | CSRF |
+| POST | `/auth/logout` | Clear auth and CSRF cookies | CSRF |
+| GET | `/auth/me` | Return current account | Signed-in |
+| GET | `/voters/me` | Return current user's campus eligibility status | Voter |
+
+### Registration body
 
 ```json
 {
-  "status": "ok",
-  "service": "AmanatVote API",
-  "environment": "development"
+  "full_name": "Demo Voter",
+  "email": "voter@example.test",
+  "password": "at-least-12-characters",
+  "voter_identifier": "DEMO-2026-001",
+  "privacy_policy_accepted": true
 }
 ```
 
-### GET `/health/database`
-Checks whether the configured PostgreSQL connection can execute `SELECT 1`.
+Public registration always creates `role = voter` and `status = pending`. `role` is not accepted as a privilege request. Use synthetic campus identifiers only; do not collect CNIC or national identity numbers in this academic prototype.
 
-Possible success response:
+## Administration
+
+| Method | Endpoint | Purpose | Role |
+|---|---|---|---|
+| GET | `/admin/summary` | Voter registration counts | Admin |
+| GET | `/admin/voters?status=pending` | List registrations for review | Admin |
+| POST | `/admin/voters/{voter_id}/decision` | Approve or reject a pending voter | Admin + CSRF |
+
+Decision body:
 
 ```json
-{ "status": "connected", "database": "neon_postgresql" }
+{ "decision": "approve", "note": null }
 ```
 
-Possible unconfigured response:
+Rejection requires a reason. Only `pending` records may be decided. Every decision creates an audit event.
 
-```json
-{ "status": "not_configured", "database": "neon_postgresql" }
-```
+## Auditor
 
-An unavailable configured database returns HTTP 503 without exposing driver exceptions or credentials.
+| Method | Endpoint | Purpose | Role |
+|---|---|---|---|
+| GET | `/auditor/profile` | Confirm auditor role and session | Auditor |
 
-## Not implemented yet
+Merkle proofs, election manifests and integrity reports are not implemented in Phase 2.
 
-Authentication, voters, face enrollment, credential issuance, voting, results and audit endpoints are intentionally deferred to later phases.
+## Operational endpoints
+
+- `GET /health` — API liveness.
+- `GET /health/database` — database connection check.
+
+## Error behavior
+
+- `401` — missing, invalid or expired session / invalid credentials.
+- `403` — CSRF check or role authorization failure.
+- `409` — duplicate email/identifier or non-pending review.
+- `422` — invalid request fields or missing rejection reason.
+- `429` — five failed attempts for the same pseudonymous email key within 15 minutes.
+
+The access cookie is backed by an `identity.auth_sessions` row. Logout revokes that row, so copying and replaying the previous JWT is rejected before its expiry.
+
+## Not implemented in Phase 2
+
+Face enrollment, presentation-attack detection, anonymous credential issuance, ballot submission, tallying, Merkle audit and research experiments remain later phases.

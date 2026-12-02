@@ -2,133 +2,159 @@
 
 **A privacy-preserving, biometric-gated and independently auditable campus voting research prototype.**
 
-AmanatVote investigates how biometric voter eligibility can be separated from anonymous ballot submission, while preserving verifiable evidence that accepted ballots were included in an election record.
+AmanatVote explores how a voter's eligibility can be verified independently from an anonymous ballot, while producing verifiable evidence that accepted ballots were included in the election record.
 
-> **Status:** Phase 1 foundation is committed in this repository. The public website is currently a visual frontend shell; the backend currently exposes health/readiness endpoints. Authentication, biometric verification, anonymous credentials, ballot casting and independent audit are implemented only in later development phases and must not be assumed available unless this README says so.
+> **Current status:** Phases 1 and 2 are implemented in the repository: project foundation, FastAPI health endpoints, Neon configuration, account registration/login/logout, server-side session revocation, role-based authorization, voter eligibility review, privileged account provisioning, and database migrations.
+>
+> **Not yet implemented:** Face enrollment/matching, liveness or presentation-attack detection, blind-signed credentials, anonymous ballot casting, encrypted tally, Merkle checkpoints, and end-to-end verifiable voting. Do not use this academic prototype for a real election.
 
-## Architecture and technology
+## Technology
 
-- **Frontend:** Next.js App Router, React, TypeScript and Tailwind CSS
-- **Frontend deployment:** Vercel (root directory: `frontend`)
-- **Backend:** Python 3.11+, FastAPI, SQLAlchemy 2, Alembic and psycopg 3
-- **Backend deployment:** Render or another Python-compatible host
+- **Frontend:** Next.js App Router, React, TypeScript, Tailwind CSS
+- **Frontend hosting:** Vercel (root directory: `frontend`)
+- **Backend:** Python 3.11+, FastAPI, SQLAlchemy 2, Alembic, psycopg 3
+- **Authentication:** Argon2id password hashing, short-lived JWT in HttpOnly cookie, CSRF double-submit protection, revocable server-side sessions
 - **Database:** Neon PostgreSQL
+- **Backend hosting:** Render or another Python-compatible host
 - **Planned AI:** OpenCV, InsightFace/ArcFace, ONNX Runtime and a validated presentation-attack detection model
-- **Planned privacy and audit:** blind-signed election credentials, election-scoped nullifiers, metadata minimisation, encrypted ballots and Merkle inclusion proofs
+- **Planned privacy/audit:** blind-signed election credentials, election-scoped nullifiers, metadata minimisation, encrypted ballots and Merkle inclusion proofs
 
 ## Repository layout
 
 ```text
 AmanatVot/
-├── frontend/       # Next.js application
-├── backend/        # FastAPI service
+├── frontend/       # Next.js public site and role-based portals
+├── backend/        # FastAPI app, services, models, schemas and tests
 ├── database/       # Alembic configuration and migrations
 ├── docs/           # Research, architecture, API and security documentation
-├── experiments/    # Research evaluation work (future phases)
-└── auditor/        # Independent verification utility (future phases)
+├── experiments/    # Future biometric, privacy, integrity and concurrency tests
+└── auditor/        # Future independent verification utility
 ```
 
 ## Run locally
 
-### Frontend
+### 1. Configure the backend
 
-Requirements: Node.js 20.9+ and npm.
+Requirements: Python 3.11+.
 
-```bash
+```powershell
+cd backend
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+copy .env.example .env
+```
+
+Set these values in `backend/.env`:
+
+- `DATABASE_URL`: Neon pooled connection URL for runtime.
+- `MIGRATION_DATABASE_URL`: Neon direct connection URL for Alembic.
+- `JWT_SECRET`: unique random secret (at least 32 characters).
+- `FRONTEND_ORIGINS`: exact frontend origin, e.g. `http://localhost:3000`.
+- `ENVIRONMENT=development`.
+
+Never commit `.env` or expose secrets in `NEXT_PUBLIC_*` variables.
+
+### 2. Apply migrations
+
+From the `backend/` directory:
+
+```powershell
+alembic -c ../database/alembic.ini upgrade head
+```
+
+### 3. Provision the first privileged account
+
+Public registration can create voter accounts only. Create the first administrator/auditor using the trusted CLI after migrations:
+
+```powershell
+python -m app.scripts.create_privileged_user --name "Election Admin" --email "admin@example.test" --role admin
+```
+
+The command prompts for a password and stores only its Argon2id hash. Do not expose this CLI operation as a public API route.
+
+### 4. Run FastAPI
+
+```powershell
+uvicorn app.main:app --reload --port 8000
+```
+
+- API: `http://localhost:8000`
+- Swagger: `http://localhost:8000/docs`
+- Health: `http://localhost:8000/api/v1/health`
+
+### 5. Run the frontend
+
+In another terminal:
+
+```powershell
 cd frontend
-cp .env.example .env.local
+copy .env.example .env.local
 npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`.
+Set `NEXT_PUBLIC_API_URL=http://localhost:8000` in `frontend/.env.local`, then open `http://localhost:3000`.
 
-The current homepage is a responsive design shell. It does not yet authenticate users, access a camera, issue voting credentials or submit ballots.
+## Phase 2 features
 
-### Backend
+- Public registration always creates a `voter` account with `pending` eligibility.
+- Email and synthetic campus voter identifiers have database uniqueness constraints.
+- Passwords are hashed with Argon2id.
+- Access JWTs are stored in HttpOnly cookies, not localStorage.
+- CSRF double-submit protection is applied to state-changing routes.
+- Server-side sessions can be revoked at logout.
+- Admins can review pending voter registrations with a required reason for rejection.
+- Auditor routes are role-protected and read-only.
+- Administrative actions are written to audit logs without passwords, tokens, biometric data or ballot selections.
+- Repeated failed logins are throttled using short-retention pseudonymous telemetry.
+- Privileged accounts are created through a trusted CLI only.
 
-Requirements: Python 3.11+.
+## API overview
 
-```bash
-cd backend
-python -m venv .venv
+Base path: `/api/v1`
 
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/auth/csrf` | Initialise CSRF token |
+| POST | `/auth/register` | Create pending voter account |
+| POST | `/auth/login` | Authenticate and set HttpOnly cookie |
+| POST | `/auth/logout` | Revoke session and clear cookies |
+| GET | `/auth/me` | Current account |
+| GET | `/voters/me` | Voter eligibility status |
+| GET | `/admin/summary` | Registration counts |
+| GET | `/admin/voters` | Admin voter review queue |
+| POST | `/admin/voters/{id}/decision` | Approve/reject registration |
+| GET | `/auditor/profile` | Auditor role check |
 
-# macOS/Linux
-# source .venv/bin/activate
+## Testing
 
-pip install -r requirements.txt
-cp .env.example .env
-uvicorn app.main:app --reload --port 8000
+From `backend/`:
+
+```powershell
+$env:PYTHONPATH="."
+pytest -q
 ```
 
-Health endpoints:
+The automated suite uses an in-memory SQLite database and covers registration, password hashing, CSRF, cookie authentication, session revocation, role separation, voter review and login throttling. It does not replace tests against a real Neon PostgreSQL project.
 
-- `GET http://localhost:8000/api/v1/health`
-- `GET http://localhost:8000/api/v1/health/database`
+## Deployment
 
-The database health endpoint reports `not_configured` until a valid Neon connection string is configured. It does not expose credentials or raw driver errors.
+- **Vercel:** set root directory to `frontend`; configure `NEXT_PUBLIC_API_URL`.
+- **FastAPI host:** deploy `backend/` separately with `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
+- **Neon:** use the pooled connection for runtime and a direct connection for migrations.
+- Configure production HTTPS origins, a unique JWT secret, secure cookies, and trusted edge/IP rate limiting before public deployment.
 
-## Configure Neon PostgreSQL
+## Roadmap
 
-Create a Neon project and copy its connection strings from the Neon dashboard.
-
-Configure backend environment variables in `backend/.env`:
-
-- `DATABASE_URL`: pooled connection URL for application runtime.
-- `MIGRATION_DATABASE_URL`: direct connection URL for Alembic migrations.
-- `FRONTEND_ORIGINS`: comma-separated allowed frontend origins.
-- `ENVIRONMENT`: `development` or `production`.
-
-Use TLS (`sslmode=require`). Keep credentials server-side; never put Neon credentials in `NEXT_PUBLIC_*` variables or commit an actual `.env` file.
-
-Run migrations from the repository root:
-
-```bash
-cd backend
-alembic -c ../database/alembic.ini upgrade head
-```
-
-The first migration creates the logical PostgreSQL schemas used to organise the later identity, election, ballot, audit and research components. It does not create a complete voting data model.
-
-## Deployment outline
-
-### Vercel
-
-1. Import this GitHub repository.
-2. Set Root Directory to `frontend`.
-3. Set `NEXT_PUBLIC_API_URL` to the deployed FastAPI base URL.
-4. Deploy the Next.js frontend.
-
-### FastAPI host
-
-Deploy `backend/` as a Python web service.
-
-- Install command: `pip install -r requirements.txt`
-- Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-- Configure secrets and Neon URLs using the hosting provider's environment-variable manager.
-- Apply Alembic migrations as a controlled release step, not independently in every application worker.
-
-## Development roadmap
-
-- [x] **Phase 1 — Foundation:** monorepo structure, public UI shell, FastAPI health endpoints, Neon connection configuration, Alembic scaffold and initial architecture/security documentation.
-- [ ] **Phase 2 — Identity and access:** account registration, authentication, roles, voter eligibility and administrative approval.
-- [ ] **Phase 3 — Biometric gateway:** face enrollment, matching, liveness/PAD evaluation and an accessible fallback.
-- [ ] **Phase 4 — Anonymous credentials:** reviewed blind-signature protocol and election-scoped one-time credentials.
-- [ ] **Phase 5 — Ballot service:** encrypted anonymous ballot submission, nullifier enforcement, batching and concurrency tests.
-- [ ] **Phase 6 — Integrity and research:** Merkle checkpoints, independent verifier, privacy experiments and reproducible performance reports.
-- [ ] **Deployment and validation:** Vercel, Python backend hosting, Neon integration, automated tests and security review.
-
-## Research evaluation
-
-The project is designed to compare a conventional biometric-login voting baseline with separated identity/ballot services, blind-signed credentials and configurable batching. Planned measurements include FAR, FRR, EER, APCER/BPCER, latency, duplicate-submission behaviour, timing-correlation linkage and Merkle tamper detection.
-
-No benchmark numbers should be reported until produced by reproducible experiments against a documented dataset and test setup.
+- [x] Phase 1 — monorepo, public UI shell, FastAPI health endpoints, Neon configuration and research documentation.
+- [x] Phase 2 — registration, login/logout, roles, voter approval, revocable sessions, migrations, tests and role portals.
+- [ ] Phase 3 — face enrollment, face matching, liveness and presentation-attack detection.
+- [ ] Phase 4 — reviewed blind-signed anonymous credentials and election-scoped nullifiers.
+- [ ] Phase 5 — anonymous encrypted ballot service, metadata-aware batching and concurrency tests.
+- [ ] Phase 6 — Merkle audit log, ballot inclusion proofs and independent auditor utility.
+- [ ] Phase 7 — reproducible biometric/privacy/concurrency/integrity experiments and deployment hardening.
 
 ## Security and scope
 
-AmanatVote is an **academic research prototype**, not a certified election system. Facial matching is not legal identity proof. A Merkle inclusion proof does not by itself prove a correct tally. Blind signatures, service separation and batching do not guarantee anonymity against colluding services or a global traffic observer. The system must provide a non-biometric fallback and must not be used to conduct a real public election.
-
-See `docs/` for the research gap, related-work review plan, architecture, threat model, security baseline, experimental methodology and known limitations.
+AmanatVote is an **academic research prototype**, not a certified election system. Facial matching is not legal identity proof. A Merkle inclusion proof does not by itself prove a correct tally. Blind signatures, service separation and batching do not guarantee anonymity against colluding services or a global traffic observer. A non-biometric fallback is required. Do not use this prototype for a real public election.
