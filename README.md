@@ -13,15 +13,16 @@ AmanatVote integrates six research-driven components in a modular monorepo:
 
 ## Quickstart (Local Development & Testing)
 ```bash
-# 1. Install backend dependencies (PostgreSQL/Neon + InsightFace + Argon2id)
+# 1. Install backend dependencies
 cd backend && pip install -r requirements.txt
 
 # 2. Run database migrations against Neon PostgreSQL
-export DATABASE_URL="postgresql+psycopg://user:pass@ep-xxx.neon.tech/amanatvote?sslmode=require"
-alembic -c ../database/alembic.ini upgrade head
+export DATABASE_URL="postgresql://user:pass@ep-xxx.neon.tech/amanatvote?sslmode=require"
+(cd ../database && alembic upgrade head)
 
-# 3. Run full test suite (works offline with isolated SQLite schemas too)
-python3 -m unittest discover -s tests -v
+# 3. Run the test suite (needs a PostgreSQL DATABASE_URL; DB tests are skipped without one,
+#    and they DROP and recreate the five AmanatVote schemas, so use a scratch database)
+python3 -m pytest -q
 
 # 4. Run reproducible research experiments
 python3 ../experiments/run_all.py

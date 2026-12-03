@@ -19,8 +19,17 @@ AmanatVote uses **Neon PostgreSQL** with five logically and permissionally separ
 5. `face_templates.encrypted_embedding` stores AES-256-GCM encrypted float32 embeddings with per-row nonce; raw facial images/video are not persisted.
 6. `audit_logs` contains zero biometric templates or PII.
 
-## 3. Migrations
-- Raw PostgreSQL DDL + role grants: `database/schema.sql`
-- SQLAlchemy 2.0 ORM models: `database/models.py`
-- Alembic migration scripts: `database/migrations/versions/0001_initial_amanatvote_schema.py`
-- Offline sandbox test harness: `backend/shared/db.py` mirrors all 5 schemas in 5 isolated SQLite databases when `DATABASE_URL` is not pointing to Neon PostgreSQL.
+## 3. Migrations & Connectivity
+- Raw PostgreSQL DDL, constraints and role grants: `database/schema.sql` (single source of truth).
+- Alembic migration `0001_initial_amanatvote_schema.py` applies `schema.sql`; `alembic downgrade base` drops the five schemas. Verified on PostgreSQL 16: upgrade creates 16 tables, downgrade removes them.
+- `backend/shared/db.py` uses a SQLAlchemy engine (QueuePool, pre-ping) over psycopg 3. There is no SQLite fallback; `DATABASE_URL` is required.
+- Role enforcement has two modes:
+  1. **Dedicated logins (recommended for Neon):** create a login role per service, `GRANT` it the matching `*_role`, and set `DATABASE_URL_IDENTITY`, `DATABASE_URL_CREDENTIAL`, `DATABASE_URL_BALLOT`, `DATABASE_URL_TALLY`, `DATABASE_URL_AUDIT`.
+  2. **Single owner DSN:** each transaction runs `SET LOCAL ROLE <schema>_role`, so the grants still apply, but one credential can switch roles. This is weaker isolation and is intended for development.
+- Grants are least-privilege: `anonymous_ballots`, `spent_nullifiers` and all audit tables are append-only for their service roles (no UPDATE/DELETE); only `ballot_batches` and `election_eligibility` are updatable. This is covered by `TestPostgresRoleIsolation`.
+- Concurrency: nullifier uniqueness is a UNIQUE constraint (`ON CONFLICT DO NOTHING`); batch assignment and sealing are serialised per election with `pg_advisory_xact_lock`. Covered by the duplicate-credential race and the 30-ballot parallel batching test.
+
+## 4. Known gaps
+- The credential service reads `identity_schema.voters` (biometric-verified flag) and the tally service writes `credential_schema.election_eligibility`, so in dedicated-login mode those services need a second DSN. A cleaner design would pass a signed clearance token instead.
+- Election private keys (blind-signing and tally) are still stored unencrypted in `tally_schema.elections`. Encrypting them with a KMS/envelope key is the next hardening step.
+- Timestamps are `TIMESTAMPTZ`; "bucket" columns hold 5-minute-coarsened values.

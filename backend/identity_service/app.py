@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import os
-import sqlite3
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Optional
@@ -14,7 +13,7 @@ from pydantic import BaseModel
 from shared.auth import create_access_token, hash_password, verify_password
 from shared.biometrics import assess_biometric, cosine_similarity, decode_image_b64
 from shared.crypto import decrypt_template, encrypt_template
-from shared.db import utc_now_iso
+from shared.db import IntegrityError, utc_now_iso
 from shared.deps import get_db, require_role, require_user
 
 TEMPLATE_MASTER_KEY = os.environ.get("TEMPLATE_ENC_KEY", "amanatvote-template-master-key-dev").encode("utf-8")
@@ -65,7 +64,7 @@ def register(req: RegisterRequest):
     try:
         with db.connect("identity", immediate=True) as conn:
             conn.execute(
-                "INSERT INTO users (id, email, password_hash, role, is_active, created_at) VALUES (?, ?, ?, ?, 1, ?)",
+                "INSERT INTO users (id, email, password_hash, role, is_active, created_at) VALUES (?, ?, ?, ?, TRUE, ?)",
                 (user_id, req.email.lower().strip(), pw_hash, req.role, now),
             )
             if req.role == "voter":
@@ -73,7 +72,7 @@ def register(req: RegisterRequest):
                     "INSERT INTO voters (id, user_id, student_or_voter_code, full_name, enrollment_status, created_at) VALUES (?, ?, ?, ?, 'pending', ?)",
                     (voter_id, user_id, req.student_or_voter_code.strip(), req.full_name.strip(), now),
                 )
-    except sqlite3.IntegrityError:
+    except IntegrityError:
         raise HTTPException(status_code=409, detail="Email or voter code already registered")
     return {"user_id": user_id, "voter_id": voter_id if req.role == "voter" else None, "role": req.role}
 
@@ -168,7 +167,7 @@ def verify_face(req: FacePayload, claims=Depends(require_user)):
         conn.execute(
             """INSERT INTO verification_logs (id, voter_id, method, similarity_score, quality_score, pad_score, pad_passed, decision, created_at)
                VALUES (?, ?, 'biometric', ?, ?, ?, ?, ?, ?)""",
-            (str(uuid.uuid4()), voter_id, round(sim, 4), assessment.quality_score, assessment.pad_score, 1 if assessment.pad_passed else 0, decision, now),
+            (str(uuid.uuid4()), voter_id, round(sim, 4), assessment.quality_score, assessment.pad_score, bool(assessment.pad_passed), decision, now),
         )
         if decision == "accepted":
             conn.execute("UPDATE voters SET biometric_verified_at = ?, failed_attempts = 0, locked_until = NULL WHERE id = ?", (now, voter_id))
@@ -208,14 +207,14 @@ def approve_fallback(req: FallbackApproveRequest, claims=Depends(require_user)):
     now = utc_now_iso()
     with db.connect("identity", immediate=True) as conn:
         cur = conn.execute(
-            "UPDATE voters SET fallback_approved = 1, fallback_reason = ?, failed_attempts = 0, locked_until = NULL WHERE id = ?",
+            "UPDATE voters SET fallback_approved = TRUE, fallback_reason = ?, failed_attempts = 0, locked_until = NULL WHERE id = ?",
             (req.reason, req.voter_id),
         )
         if cur.rowcount == 0:
             raise HTTPException(status_code=404, detail="Voter not found")
         conn.execute(
             """INSERT INTO verification_logs (id, voter_id, method, similarity_score, quality_score, pad_score, pad_passed, decision, created_at)
-               VALUES (?, ?, 'manual_fallback', NULL, NULL, NULL, 1, 'fallback_approved', ?)""",
+               VALUES (?, ?, 'manual_fallback', NULL, NULL, NULL, TRUE, 'fallback_approved', ?)""",
             (str(uuid.uuid4()), req.voter_id, now),
         )
     return {"status": "fallback_approved", "voter_id": req.voter_id}

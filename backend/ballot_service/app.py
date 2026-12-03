@@ -5,7 +5,6 @@ enforces atomic one-time nullifiers, and processes ballots in shuffled batches.
 from __future__ import annotations
 
 import secrets
-import sqlite3
 import uuid
 from typing import Optional
 
@@ -37,7 +36,9 @@ class SubmitBallotRequest(BaseModel):
 def _flush_pending_batch(election_id: str) -> Optional[dict]:
     db = get_db()
     bucket = utc_bucket_iso()
-    with db.connect("ballot", immediate=True) as conn:
+    with db.connect("ballot") as conn:
+        # Same lock as ballot insertion: no ballot can join a batch while it is being sealed.
+        conn.advisory_lock(election_id)
         batch = conn.execute(
             "SELECT * FROM ballot_batches WHERE election_id = ? AND status = 'pending' ORDER BY batch_sequence ASC LIMIT 1",
             (election_id,),
@@ -61,7 +62,7 @@ def _flush_pending_batch(election_id: str) -> Optional[dict]:
         batch_id = batch["id"]
 
     cp = commit_batch_internal(election_id, batch_id, commitments)
-    with db.connect("ballot", immediate=True) as conn:
+    with db.connect("ballot") as conn:
         conn.execute("UPDATE ballot_batches SET status = 'committed' WHERE id = ?", (batch_id,))
     return {"batch_id": batch_id, "ballot_count": len(commitments), "checkpoint": cp}
 
@@ -123,12 +124,17 @@ def submit_anonymous_ballot(
     should_flush = False
 
     # 3. Atomic transaction enforcing UNIQUE(election_id, nullifier_hash)
-    try:
-        with db.connect("ballot", immediate=True) as conn:
-            conn.execute(
-                "INSERT INTO spent_nullifiers (id, election_id, nullifier_hash, spent_at_bucket) VALUES (?, ?, ?, ?)",
-                (str(uuid.uuid4()), req.election_id, nullifier, bucket),
-            )
+    duplicate = False
+    with db.connect("ballot") as conn:
+        conn.advisory_lock(req.election_id)
+        spent = conn.execute(
+            """INSERT INTO spent_nullifiers (id, election_id, nullifier_hash, spent_at_bucket)
+               VALUES (?, ?, ?, ?) ON CONFLICT (election_id, nullifier_hash) DO NOTHING""",
+            (str(uuid.uuid4()), req.election_id, nullifier, bucket),
+        )
+        if spent.rowcount == 0:
+            duplicate = True
+        else:
             batch = conn.execute(
                 "SELECT * FROM ballot_batches WHERE election_id = ? AND status = 'pending' ORDER BY batch_sequence ASC LIMIT 1",
                 (req.election_id,),
@@ -158,7 +164,7 @@ def submit_anonymous_ballot(
             conn.execute("UPDATE ballot_batches SET ballot_count = ? WHERE id = ?", (new_count, batch_id))
             if new_count >= batch_size:
                 should_flush = True
-    except sqlite3.IntegrityError:
+    if duplicate:
         raise HTTPException(status_code=409, detail="Credential already spent (duplicate nullifier rejected)")
 
     flush_info = _flush_pending_batch(req.election_id) if should_flush else None

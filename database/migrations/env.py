@@ -3,8 +3,12 @@ from sqlalchemy import engine_from_config, pool
 from alembic import context
 
 config = context.config
-if os.environ.get("DATABASE_URL"):
-    config.set_main_option("sqlalchemy.url", os.environ["DATABASE_URL"])
+import re
+
+_url = os.environ.get("MIGRATION_DATABASE_URL") or os.environ.get("DATABASE_URL")
+if _url:
+    # Use the psycopg3 driver for plain postgres:// / postgresql:// URLs (Neon gives those).
+    config.set_main_option("sqlalchemy.url", re.sub(r"^postgres(ql)?(\+\w+)?://", "postgresql+psycopg://", _url).replace("%", "%%"))
 
 def run_migrations_offline() -> None:
     context.configure(url=config.get_main_option("sqlalchemy.url"), literal_binds=True)

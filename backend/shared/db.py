@@ -1,14 +1,33 @@
-"""Isolated 5-Schema Database Manager for AmanatVote."""
+"""PostgreSQL (Neon) database manager for AmanatVote.
+
+* One logical schema per service (identity_schema, credential_schema, ballot_schema,
+  tally_schema, audit_schema), created from ``database/schema.sql``.
+* Each service connects with its own restricted role. Two modes:
+    - per-schema DSNs: ``DATABASE_URL_IDENTITY`` / ``_CREDENTIAL`` / ``_BALLOT`` /
+      ``_TALLY`` / ``_AUDIT`` (login roles that only hold that schema's grants), or
+    - a single owner DSN (``DATABASE_URL``) where every transaction runs
+      ``SET LOCAL ROLE <schema>_role`` so the GRANTs in schema.sql still apply.
+* Pooling is done by SQLAlchemy's QueuePool (pre-ping, for Neon idle disconnects).
+"""
 from __future__ import annotations
 
 import os
-import sqlite3
+import re
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Iterator
+from typing import Dict, Iterator, Optional
 
-DEFAULT_DB_DIR = Path(os.environ.get("AMANATVOTE_DB_DIR", "/tmp/amanatvote_db"))
+import psycopg
+from psycopg.rows import dict_row
+from sqlalchemy import create_engine
+from sqlalchemy.engine import Engine
+
+IntegrityError = psycopg.IntegrityError
+UniqueViolation = psycopg.errors.UniqueViolation
+
+SCHEMA_SQL = Path(__file__).resolve().parents[2] / "database" / "schema.sql"
+SCHEMA_NAMES = ("identity", "credential", "ballot", "tally", "audit")
 
 
 def utc_now_iso() -> str:
@@ -17,211 +36,89 @@ def utc_now_iso() -> str:
 
 def utc_bucket_iso(bucket_seconds: int = 300) -> str:
     """Coarsens timestamp to a privacy-preserving time bucket (default 5-minute granularity)."""
-    now = datetime.now(timezone.utc)
-    epoch = int(now.timestamp())
+    epoch = int(datetime.now(timezone.utc).timestamp())
     floored = epoch - (epoch % bucket_seconds)
     return datetime.fromtimestamp(floored, tz=timezone.utc).isoformat()
 
 
-SCHEMAS = {
-    "identity": """
-        CREATE TABLE IF NOT EXISTS users (
-            id TEXT PRIMARY KEY,
-            email TEXT UNIQUE NOT NULL,
-            password_hash TEXT NOT NULL,
-            role TEXT NOT NULL CHECK (role IN ('voter', 'admin', 'auditor', 'researcher')),
-            is_active INTEGER NOT NULL DEFAULT 1,
-            created_at TEXT NOT NULL
-        );
-        CREATE TABLE IF NOT EXISTS voters (
-            id TEXT PRIMARY KEY,
-            user_id TEXT UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-            student_or_voter_code TEXT UNIQUE NOT NULL,
-            full_name TEXT NOT NULL,
-            enrollment_status TEXT NOT NULL DEFAULT 'pending',
-            biometric_verified_at TEXT,
-            fallback_approved INTEGER NOT NULL DEFAULT 0,
-            fallback_reason TEXT,
-            failed_attempts INTEGER NOT NULL DEFAULT 0,
-            locked_until TEXT,
-            created_at TEXT NOT NULL
-        );
-        CREATE TABLE IF NOT EXISTS face_templates (
-            id TEXT PRIMARY KEY,
-            voter_id TEXT UNIQUE NOT NULL REFERENCES voters(id) ON DELETE CASCADE,
-            encrypted_embedding TEXT NOT NULL,
-            nonce_b64 TEXT NOT NULL,
-            embedding_backend TEXT NOT NULL,
-            quality_score REAL NOT NULL,
-            pad_score REAL NOT NULL,
-            created_at TEXT NOT NULL
-        );
-        CREATE TABLE IF NOT EXISTS verification_logs (
-            id TEXT PRIMARY KEY,
-            voter_id TEXT NOT NULL REFERENCES voters(id) ON DELETE CASCADE,
-            method TEXT NOT NULL,
-            similarity_score REAL,
-            quality_score REAL,
-            pad_score REAL,
-            pad_passed INTEGER NOT NULL,
-            decision TEXT NOT NULL,
-            created_at TEXT NOT NULL
-        );
-    """,
-    "tally": """
-        CREATE TABLE IF NOT EXISTS elections (
-            id TEXT PRIMARY KEY,
-            title TEXT NOT NULL,
-            description TEXT NOT NULL DEFAULT '',
-            status TEXT NOT NULL DEFAULT 'draft',
-            batch_size INTEGER NOT NULL DEFAULT 5,
-            batch_window_sec INTEGER NOT NULL DEFAULT 30,
-            blind_public_key_pem TEXT NOT NULL,
-            blind_private_key_pem TEXT NOT NULL,
-            tally_public_key_pem TEXT NOT NULL,
-            tally_private_key_pem TEXT NOT NULL,
-            created_at TEXT NOT NULL,
-            opened_at TEXT,
-            closed_at TEXT
-        );
-        CREATE TABLE IF NOT EXISTS candidates (
-            id TEXT PRIMARY KEY,
-            election_id TEXT NOT NULL REFERENCES elections(id) ON DELETE CASCADE,
-            name TEXT NOT NULL,
-            manifesto TEXT NOT NULL DEFAULT '',
-            ballot_order INTEGER NOT NULL DEFAULT 0
-        );
-        CREATE TABLE IF NOT EXISTS election_results (
-            id TEXT PRIMARY KEY,
-            election_id TEXT NOT NULL REFERENCES elections(id) ON DELETE CASCADE,
-            candidate_id TEXT NOT NULL REFERENCES candidates(id) ON DELETE CASCADE,
-            vote_count INTEGER NOT NULL DEFAULT 0,
-            tallied_at TEXT NOT NULL,
-            UNIQUE (election_id, candidate_id)
-        );
-    """,
-    "credential": """
-        CREATE TABLE IF NOT EXISTS election_eligibility (
-            id TEXT PRIMARY KEY,
-            election_id TEXT NOT NULL,
-            voter_id TEXT NOT NULL,
-            is_eligible INTEGER NOT NULL DEFAULT 1,
-            granted_by TEXT,
-            created_at TEXT NOT NULL,
-            UNIQUE (election_id, voter_id)
-        );
-        CREATE TABLE IF NOT EXISTS credential_issuance (
-            id TEXT PRIMARY KEY,
-            election_id TEXT NOT NULL,
-            voter_id TEXT NOT NULL,
-            blinded_request_hash TEXT NOT NULL,
-            status TEXT NOT NULL DEFAULT 'issued',
-            issued_at_bucket TEXT NOT NULL,
-            UNIQUE (election_id, voter_id)
-        );
-        CREATE TABLE IF NOT EXISTS credential_audit (
-            id TEXT PRIMARY KEY,
-            election_id TEXT NOT NULL,
-            event_type TEXT NOT NULL,
-            blinded_request_hash TEXT,
-            outcome TEXT NOT NULL,
-            created_at_bucket TEXT NOT NULL
-        );
-    """,
-    "ballot": """
-        CREATE TABLE IF NOT EXISTS ballot_batches (
-            id TEXT PRIMARY KEY,
-            election_id TEXT NOT NULL,
-            batch_sequence INTEGER NOT NULL,
-            ballot_count INTEGER NOT NULL DEFAULT 0,
-            status TEXT NOT NULL DEFAULT 'pending',
-            window_start_bucket TEXT NOT NULL,
-            flushed_at_bucket TEXT,
-            UNIQUE (election_id, batch_sequence)
-        );
-        CREATE TABLE IF NOT EXISTS spent_nullifiers (
-            id TEXT PRIMARY KEY,
-            election_id TEXT NOT NULL,
-            nullifier_hash TEXT NOT NULL,
-            spent_at_bucket TEXT NOT NULL,
-            UNIQUE (election_id, nullifier_hash)
-        );
-        CREATE TABLE IF NOT EXISTS anonymous_ballots (
-            id TEXT PRIMARY KEY,
-            election_id TEXT NOT NULL,
-            batch_id TEXT REFERENCES ballot_batches(id),
-            nullifier_hash TEXT NOT NULL UNIQUE,
-            encrypted_ballot TEXT NOT NULL,
-            commitment_hash TEXT NOT NULL UNIQUE,
-            submitted_at_bucket TEXT NOT NULL
-        );
-    """,
-    "audit": """
-        CREATE TABLE IF NOT EXISTS merkle_checkpoints (
-            id TEXT PRIMARY KEY,
-            election_id TEXT NOT NULL,
-            batch_id TEXT NOT NULL UNIQUE,
-            merkle_root TEXT NOT NULL,
-            leaf_count INTEGER NOT NULL,
-            signature_b64 TEXT NOT NULL,
-            auditor_public_key_pem TEXT NOT NULL,
-            created_at TEXT NOT NULL
-        );
-        CREATE TABLE IF NOT EXISTS merkle_commitments (
-            id TEXT PRIMARY KEY,
-            election_id TEXT NOT NULL,
-            batch_id TEXT NOT NULL,
-            leaf_index INTEGER NOT NULL,
-            commitment_hash TEXT NOT NULL UNIQUE,
-            created_at TEXT NOT NULL,
-            UNIQUE (batch_id, leaf_index)
-        );
-        CREATE TABLE IF NOT EXISTS audit_logs (
-            id TEXT PRIMARY KEY,
-            service_name TEXT NOT NULL,
-            action TEXT NOT NULL,
-            resource_id TEXT,
-            actor_role TEXT NOT NULL,
-            details_json TEXT NOT NULL DEFAULT '{}',
-            created_at TEXT NOT NULL
-        );
-    """,
-}
+def sqlalchemy_url(dsn: str) -> str:
+    """Normalise postgres:// / postgresql:// URLs to the SQLAlchemy psycopg3 dialect."""
+    return re.sub(r"^postgres(ql)?(\+\w+)?://", "postgresql+psycopg://", dsn)
 
 
-class IsolatedDBManager:
-    def __init__(self, db_dir: Path | str | None = None) -> None:
-        self.db_dir = Path(db_dir) if db_dir else Path(os.environ.get("AMANATVOTE_DB_DIR", str(DEFAULT_DB_DIR)))
-        self.db_dir.mkdir(parents=True, exist_ok=True)
-        self.init_all()
+def _qmark_to_format(sql: str) -> str:
+    return sql.replace("%", "%%").replace("?", "%s")
 
-    def _path(self, schema: str) -> Path:
-        if schema not in SCHEMAS:
-            raise ValueError(f"Unknown schema: {schema}")
-        return self.db_dir / f"{schema}_schema.db"
 
-    def init_all(self) -> None:
-        for schema, ddl in SCHEMAS.items():
-            conn = sqlite3.connect(self._path(schema), timeout=30.0)
-            conn.execute("PRAGMA journal_mode=WAL;")
-            conn.execute("PRAGMA foreign_keys=ON;")
-            conn.executescript(ddl)
-            conn.commit()
-            conn.close()
+class _Conn:
+    """Thin wrapper so services can keep writing ``conn.execute("... ? ...", params)``."""
+
+    def __init__(self, raw: psycopg.Connection) -> None:
+        self._raw = raw
+
+    def execute(self, sql: str, params: tuple = ()):
+        return self._raw.execute(_qmark_to_format(sql), params)
+
+    def advisory_lock(self, key: str) -> None:
+        """Transaction-scoped lock; serialises writers that share ``key`` (e.g. an election id)."""
+        self._raw.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (key,))
+
+
+class PgDBManager:
+    def __init__(self, dsn: Optional[str] = None) -> None:
+        self.default_dsn = dsn or os.environ.get("DATABASE_URL") or os.environ.get("AMANATVOTE_DATABASE_URL")
+        self._engines: Dict[str, Engine] = {}
+        if not self.default_dsn and not any(os.environ.get(f"DATABASE_URL_{s.upper()}") for s in SCHEMA_NAMES):
+            raise RuntimeError("DATABASE_URL (Neon/PostgreSQL connection string) is not set")
+
+    def _dsn_for(self, schema: str) -> tuple[str, bool]:
+        """Returns (dsn, uses_dedicated_login_role)."""
+        specific = os.environ.get(f"DATABASE_URL_{schema.upper()}")
+        if specific:
+            return specific, True
+        if not self.default_dsn:
+            raise RuntimeError(f"No DSN configured for schema {schema}")
+        return self.default_dsn, False
+
+    def _engine(self, dsn: str) -> Engine:
+        eng = self._engines.get(dsn)
+        if eng is None:
+            eng = create_engine(sqlalchemy_url(dsn), pool_size=5, max_overflow=10, pool_pre_ping=True)
+            self._engines[dsn] = eng
+        return eng
 
     @contextmanager
-    def connect(self, schema: str, immediate: bool = False) -> Iterator[sqlite3.Connection]:
-        conn = sqlite3.connect(self._path(schema), timeout=30.0, isolation_level=None)
-        conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA foreign_keys=ON;")
-        conn.execute("PRAGMA busy_timeout=10000;")
+    def connect(self, schema: str, immediate: bool = False) -> Iterator[_Conn]:
+        """One transaction against ``<schema>_schema``. ``immediate`` is accepted for
+        API compatibility; use ``conn.advisory_lock`` where writers must be serialised."""
+        if schema not in SCHEMA_NAMES:
+            raise ValueError(f"Unknown schema: {schema}")
+        dsn, dedicated = self._dsn_for(schema)
+        raw = self._engine(dsn).raw_connection()
+        dbapi: psycopg.Connection = raw.driver_connection  # type: ignore[assignment]
+        dbapi.row_factory = dict_row
         try:
-            conn.execute("BEGIN IMMEDIATE" if immediate else "BEGIN")
-            yield conn
-            conn.execute("COMMIT")
-        except Exception:
-            if conn.in_transaction:
-                conn.execute("ROLLBACK")
+            if not dedicated:
+                dbapi.execute(f"SET LOCAL ROLE {schema}_role")
+            dbapi.execute(f"SET LOCAL search_path TO {schema}_schema")
+            yield _Conn(dbapi)
+            dbapi.commit()
+        except BaseException:
+            dbapi.rollback()
             raise
         finally:
-            conn.close()
+            raw.close()
+
+    def dispose(self) -> None:
+        for eng in self._engines.values():
+            eng.dispose()
+        self._engines.clear()
+
+
+def apply_schema(dsn: str, drop_first: bool = False) -> None:
+    """Apply database/schema.sql (what the Alembic migration also runs)."""
+    with psycopg.connect(dsn, autocommit=True) as conn:
+        if drop_first:
+            for s in SCHEMA_NAMES:
+                conn.execute(f"DROP SCHEMA IF EXISTS {s}_schema CASCADE")
+        conn.execute(SCHEMA_SQL.read_text(encoding="utf-8"))

@@ -4,7 +4,7 @@ from __future__ import annotations
 import concurrent.futures
 import copy
 import sys
-import tempfile
+import os
 import unittest
 from pathlib import Path
 
@@ -53,12 +53,13 @@ def make_screen_replay_spoof(seed: int) -> str:
 
 class TestAmanatVoteEndToEnd(unittest.TestCase):
     def setUp(self):
-        self.tmpdir = tempfile.TemporaryDirectory()
-        reset_db_singleton(self.tmpdir.name)
+        if not os.environ.get("DATABASE_URL"):
+            self.skipTest("DATABASE_URL (PostgreSQL) not set")
+        reset_db_singleton()
         self.client = TestClient(app)
 
     def tearDown(self):
-        self.tmpdir.cleanup()
+        pass
 
     def _register_and_login(self, email: str, role: str, code: str):
         r = self.client.post("/api/v1/identity/register", json={
@@ -197,3 +198,90 @@ class TestAmanatVoteEndToEnd(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestPostgresRoleIsolation(unittest.TestCase):
+    """Each service role must only hold the grants its schema needs."""
+
+    def setUp(self):
+        if not os.environ.get("DATABASE_URL"):
+            self.skipTest("DATABASE_URL (PostgreSQL) not set")
+        self.db = reset_db_singleton()
+
+    def _denied(self, schema, sql):
+        import psycopg
+        with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+            with self.db.connect(schema) as conn:
+                conn.execute(sql)
+
+    def test_ballot_role_cannot_read_identity_or_rewrite_ballots(self):
+        self._denied("ballot", "SELECT * FROM identity_schema.users")
+        self._denied("ballot", "UPDATE anonymous_ballots SET encrypted_ballot = 'x'")
+        self._denied("ballot", "DELETE FROM spent_nullifiers")
+
+    def test_audit_log_is_append_only(self):
+        self._denied("audit", "DELETE FROM audit_logs")
+        self._denied("audit", "UPDATE merkle_checkpoints SET merkle_root = 'x'")
+
+    def test_ballot_tables_have_no_voter_identifier(self):
+        with self.db.connect("ballot") as conn:
+            cols = conn.execute(
+                "SELECT column_name FROM information_schema.columns WHERE table_schema = 'ballot_schema'"
+            ).fetchall()
+        names = {c["column_name"] for c in cols}
+        self.assertFalse({n for n in names if "voter" in n or "email" in n or "face" in n})
+
+
+class TestConcurrentBatching(unittest.TestCase):
+    """Distinct valid ballots submitted in parallel must all be accepted and every one
+    must end up under exactly one signed Merkle checkpoint (no lost / double-batched ballots)."""
+
+    N_VOTERS = 30
+    BATCH_SIZE = 5
+
+    def setUp(self):
+        if not os.environ.get("DATABASE_URL"):
+            self.skipTest("DATABASE_URL (PostgreSQL) not set")
+        reset_db_singleton()
+        self.client = TestClient(app)
+
+    def test_parallel_distinct_ballots_are_all_committed_once(self):
+        c = self.client
+        c.post("/api/v1/identity/register", json={"email": "adm@x.edu", "password": "StrongPassword!2026", "full_name": "A", "student_or_voter_code": "ADM", "role": "admin"})
+        ah = {"Authorization": "Bearer " + c.post("/api/v1/identity/login", json={"email": "adm@x.edu", "password": "StrongPassword!2026"}).json()["access_token"]}
+        eid = c.post("/api/v1/tally/elections", headers=ah, json={"title": "Stress", "batch_size": self.BATCH_SIZE}).json()["election_id"]
+        cand = c.post(f"/api/v1/tally/elections/{eid}/candidates", headers=ah, json={"name": "A"}).json()["candidate_id"]
+        c.post(f"/api/v1/tally/elections/{eid}/open", headers=ah)
+        pk = c.get(f"/api/v1/credentials/public-key/{eid}").json()
+        n, e = int(pk["n_hex"], 16), int(pk["e"])
+
+        payloads = []
+        for i in range(self.N_VOTERS):
+            reg = c.post("/api/v1/identity/register", json={"email": f"s{i}@x.edu", "password": "StrongPassword!2026", "full_name": f"S{i}", "student_or_voter_code": f"S-{i}", "role": "voter"}).json()
+            vh = {"Authorization": "Bearer " + c.post("/api/v1/identity/login", json={"email": f"s{i}@x.edu", "password": "StrongPassword!2026"}).json()["access_token"]}
+            c.post(f"/api/v1/tally/elections/{eid}/eligibility", headers=ah, json={"voter_id": reg["voter_id"]})
+            c.post("/api/v1/identity/fallback/approve", headers=ah, json={"voter_id": reg["voter_id"], "reason": "stress"})
+            serial = crypto.generate_token_serial()
+            blinded, r = crypto.blind_message(crypto.hash_credential_message(eid, serial, n), e, n)
+            bs = int(c.post("/api/v1/credentials/issue-blind", headers=vh, json={"election_id": eid, "blinded_message_hex": format(blinded, "x")}).json()["blind_signature_hex"], 16)
+            sig = crypto.unblind_signature(bs, r, n)
+            payloads.append({"election_id": eid, "token_serial": serial, "unblinded_signature_hex": format(sig, "x"), "candidate_id": cand})
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
+            codes = list(ex.map(lambda p: c.post("/api/v1/ballots/submit", json=p).status_code, payloads))
+        self.assertEqual(codes.count(200), self.N_VOTERS, codes)
+
+        c.post(f"/api/v1/ballots/batches/flush/{eid}")  # seal any partial batch
+        from shared.deps import get_db
+        db = get_db()
+        with db.connect("ballot") as conn:
+            ballots = {r["commitment_hash"] for r in conn.execute("SELECT commitment_hash FROM anonymous_ballots WHERE election_id = ?", (eid,)).fetchall()}
+            seqs = [r["batch_sequence"] for r in conn.execute("SELECT batch_sequence FROM ballot_batches WHERE election_id = ?", (eid,)).fetchall()]
+            counted = conn.execute("SELECT COALESCE(SUM(ballot_count),0) AS s FROM ballot_batches WHERE election_id = ?", (eid,)).fetchone()["s"]
+        with db.connect("audit") as conn:
+            leaves = [r["commitment_hash"] for r in conn.execute("SELECT commitment_hash FROM merkle_commitments WHERE election_id = ?", (eid,)).fetchall()]
+        self.assertEqual(len(ballots), self.N_VOTERS)
+        self.assertEqual(len(set(seqs)), len(seqs))
+        self.assertEqual(int(counted), self.N_VOTERS)
+        self.assertEqual(len(leaves), self.N_VOTERS)
+        self.assertEqual(set(leaves), ballots)

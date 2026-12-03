@@ -1,521 +1,521 @@
 {
-  "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-  "exported_at": "2026-12-02T19:35:48.621123+00:00",
+  "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+  "exported_at": "2026-12-03T07:21:33.527511+00:00",
   "verification_scope": "ballot_inclusion_and_log_integrity_only",
   "checkpoints": [
     {
-      "id": "84e58d63-38b0-4f24-9ac9-0b3a14a8769c",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "0c0b085f-76e6-49a1-b4c5-32baeadf4054",
-      "merkle_root": "1f9a9131b2ed15c6fa798ac4c532433d8050b49c817c597685918143ceb6b126",
+      "id": "80223578-a1d5-4755-9d4b-d9540a64fd8e",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "fe1970dd-a876-45c2-af90-90860c51dbd7",
+      "merkle_root": "4d9a5f48fce03ae2af896357403106a5cda84bbd3b1772f01c592bda187be45d",
       "leaf_count": 10,
-      "signature_b64": "rXY44hWkadSSGPoefJ2gz8TvWBRephql4Tku1mpQg0Od70zIp6WaFFrblKUhqIIy0Mgi5+ZTght9uQqXRtPwAg==",
-      "auditor_public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAwtJKBoYxZXCYzoxgzV8U+WNeInBEoAp75N9rt+PxKbc=\n-----END PUBLIC KEY-----\n",
-      "created_at": "2026-12-02T19:35:45.173553+00:00"
+      "signature_b64": "v3UbCcYJIKXFxVdapZ/oj0B+xBl3oY76C6VrULrPIlVIvH2zAqhchgKzzURKhobDi85HKRV+OPcy2ewilKHOBA==",
+      "auditor_public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAMjir9pO/rQnoRXxoaSlQROBZ00IfPAk1rU4Z9+ZaR9o=\n-----END PUBLIC KEY-----\n",
+      "created_at": "2026-12-03T12:21:29.778663+05:00"
     },
     {
-      "id": "a6c93e1b-f79e-42e8-afe7-dc44d93bf206",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "a1b64417-531c-41f7-8c99-3a5da8ca31d1",
-      "merkle_root": "3b76d422bb14319e34c8bd5302cbfe73995e5fd983100fefaff9d4f5d158d89b",
+      "id": "628893e9-b398-413d-9c65-375bc416ca5b",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "75d63163-d7fe-4ff2-aba9-0bdd414e536e",
+      "merkle_root": "66ec403c3836d7ef8483d15e893604a6af46d5ae825b97bf603bd7625a073391",
       "leaf_count": 10,
-      "signature_b64": "uLH0MI+h1PEPUSyTX5/SmkbEL8QAq8IXyx50Vvpz8XJa7ZkHtB/T71f8TO6URESCStuZCvOXpCXvXk8GWm0OAg==",
-      "auditor_public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAwtJKBoYxZXCYzoxgzV8U+WNeInBEoAp75N9rt+PxKbc=\n-----END PUBLIC KEY-----\n",
-      "created_at": "2026-12-02T19:35:46.869529+00:00"
+      "signature_b64": "ajwjU1dFKd9LvSicNuoZsZtseE1q8sOx/Og66NQ59L3Gw2fApBKgW7AacRzb7mbAzpavA+5q1/oyZbxHCmxHBg==",
+      "auditor_public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAMjir9pO/rQnoRXxoaSlQROBZ00IfPAk1rU4Z9+ZaR9o=\n-----END PUBLIC KEY-----\n",
+      "created_at": "2026-12-03T12:21:31.643872+05:00"
     },
     {
-      "id": "116162e2-6103-421c-af5d-769261e96513",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "ad5e24b6-9e52-48da-a9af-508b47a035ce",
-      "merkle_root": "5ce6f1ddf7873ab8a5b40c2402151cfba6ce019ac51d71b44894f2f66cf124fb",
+      "id": "18485b13-d343-43e4-a39e-08745d8ff08e",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "7e2d9c43-2799-4a8a-b402-67a8cadf4af7",
+      "merkle_root": "e2c169f2aae31068b2807d09f91cad94414082a32b325f44021f83356b4225cf",
       "leaf_count": 10,
-      "signature_b64": "rhoLiJHQZj7Q/LTFyHujkfJoSN9Gg8pMKdxo1LmeeD4LkmlQ+mp2gXv7WKRPurJWYQdrLfeeKqpV8oavCPHXCw==",
-      "auditor_public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAwtJKBoYxZXCYzoxgzV8U+WNeInBEoAp75N9rt+PxKbc=\n-----END PUBLIC KEY-----\n",
-      "created_at": "2026-12-02T19:35:48.613926+00:00"
+      "signature_b64": "XQaSBmPIE8EMmZ5KV3iQrjKZELihXXkhv+aic3yhUFpTyoeyEhKLD9JTBx6N5gDrgTXKDiLhjBV48R165oZpAA==",
+      "auditor_public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAMjir9pO/rQnoRXxoaSlQROBZ00IfPAk1rU4Z9+ZaR9o=\n-----END PUBLIC KEY-----\n",
+      "created_at": "2026-12-03T12:21:33.509805+05:00"
     }
   ],
   "commitments": [
     {
-      "id": "d40afa5d-dc60-4309-8967-b4d5778e17d5",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "0c0b085f-76e6-49a1-b4c5-32baeadf4054",
+      "id": "472e32e7-11d9-4269-88c5-9967c4d4d1b8",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "75d63163-d7fe-4ff2-aba9-0bdd414e536e",
       "leaf_index": 0,
-      "commitment_hash": "bb95628501cfa85fe2593ce14fd8ff9c68f4253682167393e52911a86d78ceef",
-      "created_at": "2026-12-02T19:35:45.173553+00:00"
+      "commitment_hash": "d278301d07a891e752b81679457243f0d770e9c6a385e7701a6079464b48c5cb",
+      "created_at": "2026-12-03T12:21:31.643872+05:00"
     },
     {
-      "id": "11efbfb1-0a88-43e5-89c9-af628e5205d5",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "0c0b085f-76e6-49a1-b4c5-32baeadf4054",
+      "id": "3d525e21-73a1-4bb0-a947-82ceb41c3b4a",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "75d63163-d7fe-4ff2-aba9-0bdd414e536e",
       "leaf_index": 1,
-      "commitment_hash": "35ccccfcfc7ecee30dbb52d5b3c60a27df11a8c989ef104042ff225e293d9eea",
-      "created_at": "2026-12-02T19:35:45.173553+00:00"
+      "commitment_hash": "ead064c13bc6ca7cfc2eef3c6ede5d168b829604befbd0d30b54d8fb062bc734",
+      "created_at": "2026-12-03T12:21:31.643872+05:00"
     },
     {
-      "id": "78762eef-0198-4ff6-a652-8d97acbd9286",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "0c0b085f-76e6-49a1-b4c5-32baeadf4054",
+      "id": "4fa6b0d0-e84a-4802-98b8-20a6a0964f96",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "75d63163-d7fe-4ff2-aba9-0bdd414e536e",
       "leaf_index": 2,
-      "commitment_hash": "8c9970adc78c63b3f2379a71f146a4789a5252fd241633a13fc2150dd0666286",
-      "created_at": "2026-12-02T19:35:45.173553+00:00"
+      "commitment_hash": "dbe9c7c9303f6eb05ba7afd3c428faeb01abde34a95ac3370490158f2b377e37",
+      "created_at": "2026-12-03T12:21:31.643872+05:00"
     },
     {
-      "id": "89394a15-2cfd-4876-b7ff-29a849f89227",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "0c0b085f-76e6-49a1-b4c5-32baeadf4054",
+      "id": "090d775d-2a70-4c25-878b-fa29db32b7f6",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "75d63163-d7fe-4ff2-aba9-0bdd414e536e",
       "leaf_index": 3,
-      "commitment_hash": "8386fb6208c43c20871dd6762ce0a8da601ce06a24981c0d52c0ba98f6834d39",
-      "created_at": "2026-12-02T19:35:45.173553+00:00"
+      "commitment_hash": "87a0f65bcc638280e0e822f90d425105c6344ec31d6f4101c315bd574e49a27e",
+      "created_at": "2026-12-03T12:21:31.643872+05:00"
     },
     {
-      "id": "d297f79b-510c-4138-9489-4aff6a19b003",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "0c0b085f-76e6-49a1-b4c5-32baeadf4054",
+      "id": "76b4c710-266c-4f00-a70d-ee6117ce10a4",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "75d63163-d7fe-4ff2-aba9-0bdd414e536e",
       "leaf_index": 4,
-      "commitment_hash": "174cb9650b2d1c315020289052e0b54ef655127490cb0d7ec404c43b48f089ca",
-      "created_at": "2026-12-02T19:35:45.173553+00:00"
+      "commitment_hash": "ed73a6c02e42cb8dd6e3e68dca4303890ef8d72f26dd6d9d80244929b9922b83",
+      "created_at": "2026-12-03T12:21:31.643872+05:00"
     },
     {
-      "id": "fc80437e-a327-4b85-a460-93907f1b05f3",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "0c0b085f-76e6-49a1-b4c5-32baeadf4054",
+      "id": "5c3aac8c-966e-4720-b7b8-02db530c7075",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "75d63163-d7fe-4ff2-aba9-0bdd414e536e",
       "leaf_index": 5,
-      "commitment_hash": "cb5b1b64f05a3e4728c4f9e8e80470765f65bd5a7590e20a50640be4c4348e96",
-      "created_at": "2026-12-02T19:35:45.173553+00:00"
+      "commitment_hash": "b5f797b7468b1dcc22428a1644c99faf4b09eb2eb1016227d67ce4ccd1108ed2",
+      "created_at": "2026-12-03T12:21:31.643872+05:00"
     },
     {
-      "id": "e7d9d4e3-9027-4436-82a6-1f37f47cebd1",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "0c0b085f-76e6-49a1-b4c5-32baeadf4054",
+      "id": "6451af54-0569-467a-8ba6-c6f5a453bd66",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "75d63163-d7fe-4ff2-aba9-0bdd414e536e",
       "leaf_index": 6,
-      "commitment_hash": "5f217e3ae3058a50f7a85cd1f41f2ea390875ab5f2e7f52ffa8a2b283d5d83d2",
-      "created_at": "2026-12-02T19:35:45.173553+00:00"
+      "commitment_hash": "13c0d80236612a9bd11daaecc366b4d85a89db92d842a97248f637bf21de7451",
+      "created_at": "2026-12-03T12:21:31.643872+05:00"
     },
     {
-      "id": "1fa713ca-35b5-4878-b353-354e8ba6cff7",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "0c0b085f-76e6-49a1-b4c5-32baeadf4054",
+      "id": "6af5cdc7-1fc4-4f38-9b07-24837f9db40a",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "75d63163-d7fe-4ff2-aba9-0bdd414e536e",
       "leaf_index": 7,
-      "commitment_hash": "e5a2a0123af560cd249142bd956357a70cb6a21079a048418ed8a267f8ebfbfe",
-      "created_at": "2026-12-02T19:35:45.173553+00:00"
+      "commitment_hash": "eea376ef57a5c744047a210f62cda675c1c1a42a3d63f3e0f63c1799bd6ae756",
+      "created_at": "2026-12-03T12:21:31.643872+05:00"
     },
     {
-      "id": "be8de7d3-45fb-4b45-9dc5-57c1a5dc5f1c",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "0c0b085f-76e6-49a1-b4c5-32baeadf4054",
+      "id": "145fff89-adf4-451b-9c49-222d771f01af",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "75d63163-d7fe-4ff2-aba9-0bdd414e536e",
       "leaf_index": 8,
-      "commitment_hash": "f5a0985a88cc77751722f88ff39d1ec38c967d4debd6a44b51c6de913f791090",
-      "created_at": "2026-12-02T19:35:45.173553+00:00"
+      "commitment_hash": "51898d74a9fcd907beab7aa0a3bde516f0ef83230a89fe151e283fb643e277e5",
+      "created_at": "2026-12-03T12:21:31.643872+05:00"
     },
     {
-      "id": "08c6400b-6624-4b5b-b732-6bd0827e4014",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "0c0b085f-76e6-49a1-b4c5-32baeadf4054",
+      "id": "25a47fec-bb91-42dd-bf86-47ccec75a5fd",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "75d63163-d7fe-4ff2-aba9-0bdd414e536e",
       "leaf_index": 9,
-      "commitment_hash": "9f326249ac0f7789634dec7ec4a957ebc6b42a1abbff9d0857a0cd1a65d7579e",
-      "created_at": "2026-12-02T19:35:45.173553+00:00"
+      "commitment_hash": "4609aa75f0187d9a60ee7200ed83471ceae4ae556fc1a15010596da4e6c413c4",
+      "created_at": "2026-12-03T12:21:31.643872+05:00"
     },
     {
-      "id": "9c179814-a0b9-4bce-9665-1146348e6bb3",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "a1b64417-531c-41f7-8c99-3a5da8ca31d1",
+      "id": "74a44c5f-20de-4ee8-84e5-c381fc5f7dcc",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "7e2d9c43-2799-4a8a-b402-67a8cadf4af7",
       "leaf_index": 0,
-      "commitment_hash": "1e2c95765f06a44085b524ed28ff123ef0024c4094583f4e460998ecac45e1a1",
-      "created_at": "2026-12-02T19:35:46.869529+00:00"
+      "commitment_hash": "6facb023730145110099c3b8366ab269b8f16f618f3779850d4a547b24011f78",
+      "created_at": "2026-12-03T12:21:33.509805+05:00"
     },
     {
-      "id": "352d5df9-b05f-47d4-ba3e-95654bebeaca",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "a1b64417-531c-41f7-8c99-3a5da8ca31d1",
+      "id": "dc0b1d7d-ca80-4e6d-a5d4-a67290c15752",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "7e2d9c43-2799-4a8a-b402-67a8cadf4af7",
       "leaf_index": 1,
-      "commitment_hash": "eada2a9660596593cd30a3b165e694fc08297b7d891965386e0e2d5cadc343ae",
-      "created_at": "2026-12-02T19:35:46.869529+00:00"
+      "commitment_hash": "9f4f859044388c863a9c73668bf8dd53ca7a14192cf6ef64a7ee380b44335e35",
+      "created_at": "2026-12-03T12:21:33.509805+05:00"
     },
     {
-      "id": "c64a9783-33e0-4421-a288-477f9ee6a4b4",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "a1b64417-531c-41f7-8c99-3a5da8ca31d1",
+      "id": "dc048c9f-8427-4755-adde-12764ec9849d",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "7e2d9c43-2799-4a8a-b402-67a8cadf4af7",
       "leaf_index": 2,
-      "commitment_hash": "dd524c74ef7ed9c57b2e01f112fc71d15438b7fb026fcf1bcd62bb5eca6bbf14",
-      "created_at": "2026-12-02T19:35:46.869529+00:00"
+      "commitment_hash": "655a6f2e664b340968cd22450fb2952c4c54e291eb59569de668f7f6be7b1208",
+      "created_at": "2026-12-03T12:21:33.509805+05:00"
     },
     {
-      "id": "c44b9bc1-7a08-44d2-9a49-6acc70aad20e",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "a1b64417-531c-41f7-8c99-3a5da8ca31d1",
+      "id": "4a8d3eea-1c7f-4c65-b44e-f067ee2e3498",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "7e2d9c43-2799-4a8a-b402-67a8cadf4af7",
       "leaf_index": 3,
-      "commitment_hash": "6b327ce8ee384f3d49c54473767a4d5f6d0f0f6733af8e81121a74cc035ae54d",
-      "created_at": "2026-12-02T19:35:46.869529+00:00"
+      "commitment_hash": "d14521feb4c685b09558d2322b08692a84c6061d8fcc9f6024bcb41a3ddda5a4",
+      "created_at": "2026-12-03T12:21:33.509805+05:00"
     },
     {
-      "id": "5a107fd5-d818-477a-9ad1-2e5af8ad7bf0",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "a1b64417-531c-41f7-8c99-3a5da8ca31d1",
+      "id": "0f1fb306-3306-4d1a-b8c5-5adebb7930bb",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "7e2d9c43-2799-4a8a-b402-67a8cadf4af7",
       "leaf_index": 4,
-      "commitment_hash": "883a8d70a296addbd0b441af678fc87bdb436b8df4afe47ec9099caeb5976916",
-      "created_at": "2026-12-02T19:35:46.869529+00:00"
+      "commitment_hash": "4433811124ba34ca465658ceb3a37dfe2cf344e256cbd87b47f0134c0d074f09",
+      "created_at": "2026-12-03T12:21:33.509805+05:00"
     },
     {
-      "id": "8adf894a-de53-47bf-8ebe-f17a851baf15",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "a1b64417-531c-41f7-8c99-3a5da8ca31d1",
+      "id": "44abd482-97d4-4714-8098-f03de7f90a71",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "7e2d9c43-2799-4a8a-b402-67a8cadf4af7",
       "leaf_index": 5,
-      "commitment_hash": "804641da42ff26a9f8c85e63ec27f95a7c2a63dbde8f8872be091c4b194c3c65",
-      "created_at": "2026-12-02T19:35:46.869529+00:00"
+      "commitment_hash": "7cee3132c04a57b938fce389801c021e1f357843e9d0ff89c9efdb8df599f37b",
+      "created_at": "2026-12-03T12:21:33.509805+05:00"
     },
     {
-      "id": "bd9ed956-b6c2-4735-98c9-530b3878cada",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "a1b64417-531c-41f7-8c99-3a5da8ca31d1",
+      "id": "da814c1c-6eff-4b8c-8831-12346e45ff92",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "7e2d9c43-2799-4a8a-b402-67a8cadf4af7",
       "leaf_index": 6,
-      "commitment_hash": "b326bde51deb43e4ee741dfc98d594668cb1ef5f1dff772ebc9a32e7d6372136",
-      "created_at": "2026-12-02T19:35:46.869529+00:00"
+      "commitment_hash": "6f4b25ba15cf7fe110e61ed460dbfebdec63d5fe524023314beff6c80688a106",
+      "created_at": "2026-12-03T12:21:33.509805+05:00"
     },
     {
-      "id": "07ed90a2-de25-437c-a12a-988c5faecfd1",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "a1b64417-531c-41f7-8c99-3a5da8ca31d1",
+      "id": "8bd0d36d-cb34-46e7-9a60-f2c8d5ac1598",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "7e2d9c43-2799-4a8a-b402-67a8cadf4af7",
       "leaf_index": 7,
-      "commitment_hash": "6ad4c8b119919875c6d475b738e280350c90debffe5cd8d64b1483f6f1c153e0",
-      "created_at": "2026-12-02T19:35:46.869529+00:00"
+      "commitment_hash": "d7605133c117127d1fe619b4cda00ae0084ab02e3007149cf5e5492da58ea505",
+      "created_at": "2026-12-03T12:21:33.509805+05:00"
     },
     {
-      "id": "1b874f4f-5e6a-4544-a923-2d661f5b8db9",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "a1b64417-531c-41f7-8c99-3a5da8ca31d1",
+      "id": "02fcbe36-963c-4eb1-84e6-efb4b0f26fdf",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "7e2d9c43-2799-4a8a-b402-67a8cadf4af7",
       "leaf_index": 8,
-      "commitment_hash": "0dc8db5f9b5c1a26efd480887865edfe82e95f3980832d608f0fca66142f4e3d",
-      "created_at": "2026-12-02T19:35:46.869529+00:00"
+      "commitment_hash": "28e91edffbb737f67b75f94f2fc5d9a67a1e186d3d8cd036286fe7352d221c7a",
+      "created_at": "2026-12-03T12:21:33.509805+05:00"
     },
     {
-      "id": "2c2f9414-c66b-4875-816c-3832f4d5db04",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "a1b64417-531c-41f7-8c99-3a5da8ca31d1",
+      "id": "fac1f671-5c77-462d-92c6-0d7ef27b130d",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "7e2d9c43-2799-4a8a-b402-67a8cadf4af7",
       "leaf_index": 9,
-      "commitment_hash": "e97b83d39db6c335696d97496494c7a02b315d1b4c6304360cfb40bc6cff1fad",
-      "created_at": "2026-12-02T19:35:46.869529+00:00"
+      "commitment_hash": "bc6cae6b485c7dc0be28cab3419b67390eb3e3008e14fd9d35cdab202875314e",
+      "created_at": "2026-12-03T12:21:33.509805+05:00"
     },
     {
-      "id": "32a20cb2-2a40-4617-a9f9-da0cd8ab40fc",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "ad5e24b6-9e52-48da-a9af-508b47a035ce",
+      "id": "76cc6592-930e-4486-a4e6-a41e01767f82",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "fe1970dd-a876-45c2-af90-90860c51dbd7",
       "leaf_index": 0,
-      "commitment_hash": "e60c4e31746535553ff807a214690cdf1f1507a85146e8480e3509b128fa518e",
-      "created_at": "2026-12-02T19:35:48.613926+00:00"
+      "commitment_hash": "014d5cd7a9d5076fe6a1829de6f72101245c33ea0dd46b8059ad0d777fcb4cc5",
+      "created_at": "2026-12-03T12:21:29.778663+05:00"
     },
     {
-      "id": "93fdfb14-3d47-48b0-9192-49054040b177",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "ad5e24b6-9e52-48da-a9af-508b47a035ce",
+      "id": "11feaadd-690a-4da5-8ce1-0414e49d36ce",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "fe1970dd-a876-45c2-af90-90860c51dbd7",
       "leaf_index": 1,
-      "commitment_hash": "5c513735f0351e8f7914ccf60e6150b0e7295d0faed0091e27420c5b95105ffa",
-      "created_at": "2026-12-02T19:35:48.613926+00:00"
+      "commitment_hash": "8e7ba0c0a426f1e61a9577da4e5efe254ed5cbf6b93e90a9f108e9819233754d",
+      "created_at": "2026-12-03T12:21:29.778663+05:00"
     },
     {
-      "id": "ea1bfd0a-c1d8-4ebd-9f4f-2ed8c75da0a0",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "ad5e24b6-9e52-48da-a9af-508b47a035ce",
+      "id": "22724455-c79d-4e58-bf8a-d247409cf4de",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "fe1970dd-a876-45c2-af90-90860c51dbd7",
       "leaf_index": 2,
-      "commitment_hash": "04ba804a3dcf5d5a3c44d1cd75191d8c14dec0e13e19ed78303f02e7e472894f",
-      "created_at": "2026-12-02T19:35:48.613926+00:00"
+      "commitment_hash": "34e8909d402165e7a4da075ffe29f325f311ffe0955d5ad9f119842b830243df",
+      "created_at": "2026-12-03T12:21:29.778663+05:00"
     },
     {
-      "id": "693354b7-3569-4df0-84a5-b4ec71ef0c9f",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "ad5e24b6-9e52-48da-a9af-508b47a035ce",
+      "id": "edcd71cc-5aee-4459-a62e-5f0313d784f1",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "fe1970dd-a876-45c2-af90-90860c51dbd7",
       "leaf_index": 3,
-      "commitment_hash": "22dc8792563c0363a68ec03d60a57ac5dc365d785a0a77d471f82f237abb232a",
-      "created_at": "2026-12-02T19:35:48.613926+00:00"
+      "commitment_hash": "b58cceb846a80d47de5efc75296698f228dc62453a3e02ed2866418edc779f8d",
+      "created_at": "2026-12-03T12:21:29.778663+05:00"
     },
     {
-      "id": "6a086407-89d1-42f1-a585-7fcf1def34cc",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "ad5e24b6-9e52-48da-a9af-508b47a035ce",
+      "id": "61a11c92-79b8-4bb2-9364-861664b3f2d7",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "fe1970dd-a876-45c2-af90-90860c51dbd7",
       "leaf_index": 4,
-      "commitment_hash": "40dea4cb0481208069b4150ec90780f03361188c68567511ddd14e6074ba3d00",
-      "created_at": "2026-12-02T19:35:48.613926+00:00"
+      "commitment_hash": "78dc5055f8fea1e3687d834eaded02e05ba37156f5b0aed1633890a6d7afbe2c",
+      "created_at": "2026-12-03T12:21:29.778663+05:00"
     },
     {
-      "id": "c277283e-52f7-45ab-bed5-13d50ce2173e",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "ad5e24b6-9e52-48da-a9af-508b47a035ce",
+      "id": "ea0746b5-614a-4ede-816b-b0e3017c0a41",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "fe1970dd-a876-45c2-af90-90860c51dbd7",
       "leaf_index": 5,
-      "commitment_hash": "f0e0f4d0218da8f9345c5ea93dc00c882b3eccc71daa64ab9bdd92a09efbed11",
-      "created_at": "2026-12-02T19:35:48.613926+00:00"
+      "commitment_hash": "a0aef5c556f94da5fd97d3f74cc1dac504a99d133b681c126c74d25e596f805a",
+      "created_at": "2026-12-03T12:21:29.778663+05:00"
     },
     {
-      "id": "78cf9273-dd85-412d-845f-5b2549ddcbf0",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "ad5e24b6-9e52-48da-a9af-508b47a035ce",
+      "id": "1e39beaf-059d-4188-87f1-330b408bc738",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "fe1970dd-a876-45c2-af90-90860c51dbd7",
       "leaf_index": 6,
-      "commitment_hash": "933ef2a58f76ac3292ea3b2710022e0eeed225e188ebc0fc6363c85d0ea96ed5",
-      "created_at": "2026-12-02T19:35:48.613926+00:00"
+      "commitment_hash": "7ea0f05242f6200cf367ee693cf40302dd2e922112a4f1cd91548728ee8952d4",
+      "created_at": "2026-12-03T12:21:29.778663+05:00"
     },
     {
-      "id": "f6f7ebae-8999-4722-9eba-3e3fbfadd3b9",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "ad5e24b6-9e52-48da-a9af-508b47a035ce",
+      "id": "c5e0ee25-3629-4ecd-8897-cfb166ff57e9",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "fe1970dd-a876-45c2-af90-90860c51dbd7",
       "leaf_index": 7,
-      "commitment_hash": "484927cd20bf927ac9fac5226d3c8e20bb9aa39de38baf296fa143c61c7f32c1",
-      "created_at": "2026-12-02T19:35:48.613926+00:00"
+      "commitment_hash": "d3e9893d429238d56eb45c388484bfae95a33cecd71851f0127eab533b29f175",
+      "created_at": "2026-12-03T12:21:29.778663+05:00"
     },
     {
-      "id": "1797b2d3-0f0d-4774-8356-a176c0393d1c",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "ad5e24b6-9e52-48da-a9af-508b47a035ce",
+      "id": "6690967f-d4c9-455d-9f07-87bea949e488",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "fe1970dd-a876-45c2-af90-90860c51dbd7",
       "leaf_index": 8,
-      "commitment_hash": "3d4f71da2c59920dd567cda46a78de1b68e73f4a62e8fd0c73d4ac82b6e7a077",
-      "created_at": "2026-12-02T19:35:48.613926+00:00"
+      "commitment_hash": "4e843a045c25d30cbd51ae76df4dd7afb82dfccd80524c9f93f068a74a43766f",
+      "created_at": "2026-12-03T12:21:29.778663+05:00"
     },
     {
-      "id": "42a5fad2-39b4-4cc5-aea5-cb516e6d555f",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "ad5e24b6-9e52-48da-a9af-508b47a035ce",
+      "id": "d1b437d9-d1e9-4624-8711-f44215c5aaa3",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "fe1970dd-a876-45c2-af90-90860c51dbd7",
       "leaf_index": 9,
-      "commitment_hash": "7387e93d080bc9b2a602ceab998dc1658d5eb0320178152d4b42ed64acf4388e",
-      "created_at": "2026-12-02T19:35:48.613926+00:00"
+      "commitment_hash": "b760f48f570ba76cef8714dcf4be1972e41670fb51ae5f5cb18872b08efc0204",
+      "created_at": "2026-12-03T12:21:29.778663+05:00"
     }
   ],
   "anonymous_ballot_manifest": [
     {
-      "id": "6bb4337f-c718-469a-a217-b4298d5076ae",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "0c0b085f-76e6-49a1-b4c5-32baeadf4054",
-      "nullifier_hash": "0cd68755b41c5fa8694b33347deb613c750697e6909df100c13584c54c32c8a0",
-      "commitment_hash": "8386fb6208c43c20871dd6762ce0a8da601ce06a24981c0d52c0ba98f6834d39",
-      "submitted_at_bucket": "2026-12-02T19:35:00+00:00"
+      "id": "7c9f7fcf-a898-4797-9863-2a54df666d52",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "fe1970dd-a876-45c2-af90-90860c51dbd7",
+      "nullifier_hash": "122bda0a3b19df71e9fdb1af9baedb7ea60b74ca7a796a393e44e6fcef7bd033",
+      "commitment_hash": "d3e9893d429238d56eb45c388484bfae95a33cecd71851f0127eab533b29f175",
+      "submitted_at_bucket": "2026-12-03T12:20:00+05:00"
     },
     {
-      "id": "5837afcb-17ef-4f55-be6b-3afe69c887fb",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "0c0b085f-76e6-49a1-b4c5-32baeadf4054",
-      "nullifier_hash": "47cc60afb46c668c99db4f454b151bd6e24275181aff4fcbf88c602b0965cd64",
-      "commitment_hash": "5f217e3ae3058a50f7a85cd1f41f2ea390875ab5f2e7f52ffa8a2b283d5d83d2",
-      "submitted_at_bucket": "2026-12-02T19:35:00+00:00"
+      "id": "115d2f59-0ba7-4a49-bfa1-42069ba1d690",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "fe1970dd-a876-45c2-af90-90860c51dbd7",
+      "nullifier_hash": "499417b619a0c26f83feb480a259fcb19ac98bc16292641888a78ef087faf2d6",
+      "commitment_hash": "8e7ba0c0a426f1e61a9577da4e5efe254ed5cbf6b93e90a9f108e9819233754d",
+      "submitted_at_bucket": "2026-12-03T12:20:00+05:00"
     },
     {
-      "id": "b7dab1c0-00c8-4422-8bbd-cb36415d90aa",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "0c0b085f-76e6-49a1-b4c5-32baeadf4054",
-      "nullifier_hash": "285a55fabf8b77d703a2281b8427e16aba30d7de0a5a6ac711b4fd845707b89a",
-      "commitment_hash": "9f326249ac0f7789634dec7ec4a957ebc6b42a1abbff9d0857a0cd1a65d7579e",
-      "submitted_at_bucket": "2026-12-02T19:35:00+00:00"
+      "id": "640716e8-c28e-4f0b-b555-6a581ce82bbd",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "fe1970dd-a876-45c2-af90-90860c51dbd7",
+      "nullifier_hash": "7be40c423b26b55f5ab2fe2ef9c05fcc532aaadf180ae843e38c70695549d748",
+      "commitment_hash": "b760f48f570ba76cef8714dcf4be1972e41670fb51ae5f5cb18872b08efc0204",
+      "submitted_at_bucket": "2026-12-03T12:20:00+05:00"
     },
     {
-      "id": "f888b220-cb4b-49d6-bf0d-abf79b0ed63f",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "0c0b085f-76e6-49a1-b4c5-32baeadf4054",
-      "nullifier_hash": "ee417b6721de01d5b23936a6e7826abf75f001d6364a2e9b503515a871816eb4",
-      "commitment_hash": "8c9970adc78c63b3f2379a71f146a4789a5252fd241633a13fc2150dd0666286",
-      "submitted_at_bucket": "2026-12-02T19:35:00+00:00"
+      "id": "451683ba-f32d-4a58-9f71-9b82e8938b97",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "fe1970dd-a876-45c2-af90-90860c51dbd7",
+      "nullifier_hash": "6695f3cd583265d3a7ba475d67f48920aec91e288126635096d7721b1dc67d8f",
+      "commitment_hash": "014d5cd7a9d5076fe6a1829de6f72101245c33ea0dd46b8059ad0d777fcb4cc5",
+      "submitted_at_bucket": "2026-12-03T12:20:00+05:00"
     },
     {
-      "id": "2f4d497a-b4bc-464c-992c-ba65b957740a",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "0c0b085f-76e6-49a1-b4c5-32baeadf4054",
-      "nullifier_hash": "f70579314f64803c7e674dc49e34f7f91e81143d8e6e92a73e92d950737d8540",
-      "commitment_hash": "bb95628501cfa85fe2593ce14fd8ff9c68f4253682167393e52911a86d78ceef",
-      "submitted_at_bucket": "2026-12-02T19:35:00+00:00"
+      "id": "7d35b455-c256-4487-a973-cfbc04a2898a",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "fe1970dd-a876-45c2-af90-90860c51dbd7",
+      "nullifier_hash": "95738b4aef2dd55411a9c9d22b6a3eb94c3bf64334474784e1ac62c764994383",
+      "commitment_hash": "34e8909d402165e7a4da075ffe29f325f311ffe0955d5ad9f119842b830243df",
+      "submitted_at_bucket": "2026-12-03T12:20:00+05:00"
     },
     {
-      "id": "fae3b863-d454-480d-a14e-0a778a71376b",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "0c0b085f-76e6-49a1-b4c5-32baeadf4054",
-      "nullifier_hash": "d7fe519f531b7eea6ba31d5cb68223fdbb37d57d4dc5e217f4e23f6da3f504f0",
-      "commitment_hash": "174cb9650b2d1c315020289052e0b54ef655127490cb0d7ec404c43b48f089ca",
-      "submitted_at_bucket": "2026-12-02T19:35:00+00:00"
+      "id": "4cdd0742-667a-4c01-b4dd-e6f95ae9506a",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "fe1970dd-a876-45c2-af90-90860c51dbd7",
+      "nullifier_hash": "4d4e31e02dda81a5e6599b39bcad8d4557437803628bb04ab0dff5c205e9d934",
+      "commitment_hash": "a0aef5c556f94da5fd97d3f74cc1dac504a99d133b681c126c74d25e596f805a",
+      "submitted_at_bucket": "2026-12-03T12:20:00+05:00"
     },
     {
-      "id": "56b489ec-c253-4aac-a894-3f4b610b0a22",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "0c0b085f-76e6-49a1-b4c5-32baeadf4054",
-      "nullifier_hash": "a782579c2c8983a6f443b24feced6c9f835c1b9295a8fc3baf7278315a2dc92b",
-      "commitment_hash": "e5a2a0123af560cd249142bd956357a70cb6a21079a048418ed8a267f8ebfbfe",
-      "submitted_at_bucket": "2026-12-02T19:35:00+00:00"
+      "id": "3382a9ef-7325-4d11-953b-e5adc9350ca1",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "fe1970dd-a876-45c2-af90-90860c51dbd7",
+      "nullifier_hash": "8ae4ada25422bd5690c985bbba15e1137c2f6192ecb0001996083640e10bab45",
+      "commitment_hash": "4e843a045c25d30cbd51ae76df4dd7afb82dfccd80524c9f93f068a74a43766f",
+      "submitted_at_bucket": "2026-12-03T12:20:00+05:00"
     },
     {
-      "id": "90fb0080-a857-4450-b304-6fa7e9f66211",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "0c0b085f-76e6-49a1-b4c5-32baeadf4054",
-      "nullifier_hash": "0ddfe295149cc13d8b1a7bbd2d42ded1382b27f208f6ece8e3330a370272cc02",
-      "commitment_hash": "f5a0985a88cc77751722f88ff39d1ec38c967d4debd6a44b51c6de913f791090",
-      "submitted_at_bucket": "2026-12-02T19:35:00+00:00"
+      "id": "3ed7239e-ade2-4c7a-a773-4f6caf8e39cd",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "fe1970dd-a876-45c2-af90-90860c51dbd7",
+      "nullifier_hash": "762510cb288c18eb793b21cc5bfcccc3a32b76302e42b8ad50ef6c9534427df0",
+      "commitment_hash": "b58cceb846a80d47de5efc75296698f228dc62453a3e02ed2866418edc779f8d",
+      "submitted_at_bucket": "2026-12-03T12:20:00+05:00"
     },
     {
-      "id": "755ccc85-a806-45a7-b6f4-9a70352cdee7",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "0c0b085f-76e6-49a1-b4c5-32baeadf4054",
-      "nullifier_hash": "5896df056cab7cf8e5cd94d1ad7a2accf10b07299b399654f813f81becf1c700",
-      "commitment_hash": "35ccccfcfc7ecee30dbb52d5b3c60a27df11a8c989ef104042ff225e293d9eea",
-      "submitted_at_bucket": "2026-12-02T19:35:00+00:00"
+      "id": "d16c0bca-d83b-447c-a250-a45acf62ce58",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "fe1970dd-a876-45c2-af90-90860c51dbd7",
+      "nullifier_hash": "96943317ab31eefe1a438b17df521e40efa2e3bcd763a63fd20ab732bfe7b14b",
+      "commitment_hash": "78dc5055f8fea1e3687d834eaded02e05ba37156f5b0aed1633890a6d7afbe2c",
+      "submitted_at_bucket": "2026-12-03T12:20:00+05:00"
     },
     {
-      "id": "3e58138d-e9b5-4706-954c-e1335572893f",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "0c0b085f-76e6-49a1-b4c5-32baeadf4054",
-      "nullifier_hash": "cb69ef361bd17e8405adcfd50c3c81a3cb977bfbce166a071d7a8c667c58e22f",
-      "commitment_hash": "cb5b1b64f05a3e4728c4f9e8e80470765f65bd5a7590e20a50640be4c4348e96",
-      "submitted_at_bucket": "2026-12-02T19:35:00+00:00"
+      "id": "3f0c251f-d7b1-47a9-a746-aeebd441f3f5",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "fe1970dd-a876-45c2-af90-90860c51dbd7",
+      "nullifier_hash": "e96f4ab1bd6714d89cf91f624457f0063976354d4415f1b0e85bd1ce66e67a87",
+      "commitment_hash": "7ea0f05242f6200cf367ee693cf40302dd2e922112a4f1cd91548728ee8952d4",
+      "submitted_at_bucket": "2026-12-03T12:20:00+05:00"
     },
     {
-      "id": "2f571673-8c5a-4ad8-a1aa-beb30b90f19a",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "a1b64417-531c-41f7-8c99-3a5da8ca31d1",
-      "nullifier_hash": "7a5c9a87c4f9ee52e5033ac6ede5d554d588bdcb089a79ee6756606021270569",
-      "commitment_hash": "eada2a9660596593cd30a3b165e694fc08297b7d891965386e0e2d5cadc343ae",
-      "submitted_at_bucket": "2026-12-02T19:35:00+00:00"
+      "id": "41d2ed4b-716c-4fcc-87dd-f7b75655d185",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "75d63163-d7fe-4ff2-aba9-0bdd414e536e",
+      "nullifier_hash": "afa43db21cea30898f819395e70c1ca508d7d7a62958387968d8124eb9370708",
+      "commitment_hash": "87a0f65bcc638280e0e822f90d425105c6344ec31d6f4101c315bd574e49a27e",
+      "submitted_at_bucket": "2026-12-03T12:20:00+05:00"
     },
     {
-      "id": "39f0057e-7750-448b-ad33-ddaf82853ac4",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "a1b64417-531c-41f7-8c99-3a5da8ca31d1",
-      "nullifier_hash": "2e8a5ef7a95df7838adde5bdaba753507fd2356620d9f59408ba918e5673bed7",
-      "commitment_hash": "0dc8db5f9b5c1a26efd480887865edfe82e95f3980832d608f0fca66142f4e3d",
-      "submitted_at_bucket": "2026-12-02T19:35:00+00:00"
+      "id": "ebdb410c-bc84-4f19-80fb-cff2f7069c05",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "75d63163-d7fe-4ff2-aba9-0bdd414e536e",
+      "nullifier_hash": "659cb8291619c936c280820d6fa52a6067768dd8bf659e90b7a0199524c8a140",
+      "commitment_hash": "d278301d07a891e752b81679457243f0d770e9c6a385e7701a6079464b48c5cb",
+      "submitted_at_bucket": "2026-12-03T12:20:00+05:00"
     },
     {
-      "id": "4e8d053e-5393-4f30-bb96-0066c3ae6053",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "a1b64417-531c-41f7-8c99-3a5da8ca31d1",
-      "nullifier_hash": "b5310ff23cafb91f9177b7ef8d89267910d0ee7c5dfc5171a9ee916a104d9bef",
-      "commitment_hash": "dd524c74ef7ed9c57b2e01f112fc71d15438b7fb026fcf1bcd62bb5eca6bbf14",
-      "submitted_at_bucket": "2026-12-02T19:35:00+00:00"
+      "id": "378e41f8-cdbb-4e8e-af39-ad9f71d467bf",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "75d63163-d7fe-4ff2-aba9-0bdd414e536e",
+      "nullifier_hash": "11aba3dc4089b6f9e49f632b2694423a192fe0c665989a32a2fca22a9f0fb237",
+      "commitment_hash": "ed73a6c02e42cb8dd6e3e68dca4303890ef8d72f26dd6d9d80244929b9922b83",
+      "submitted_at_bucket": "2026-12-03T12:20:00+05:00"
     },
     {
-      "id": "02e312f3-1c96-4482-b031-8a249a959faf",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "a1b64417-531c-41f7-8c99-3a5da8ca31d1",
-      "nullifier_hash": "f6ce46c542aeef0fafdabe22b792a32d884e0694224aeae1f65fb163b4abffd0",
-      "commitment_hash": "6ad4c8b119919875c6d475b738e280350c90debffe5cd8d64b1483f6f1c153e0",
-      "submitted_at_bucket": "2026-12-02T19:35:00+00:00"
+      "id": "2dedc2cb-c495-485d-bfc8-c4c9b5b2b793",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "75d63163-d7fe-4ff2-aba9-0bdd414e536e",
+      "nullifier_hash": "10c3f80a994a5d34e7dd83200a5620c07f60b90dec3238174fc8d9e96d393a9a",
+      "commitment_hash": "13c0d80236612a9bd11daaecc366b4d85a89db92d842a97248f637bf21de7451",
+      "submitted_at_bucket": "2026-12-03T12:20:00+05:00"
     },
     {
-      "id": "d59bef31-1692-41f6-8323-9fd23556101e",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "a1b64417-531c-41f7-8c99-3a5da8ca31d1",
-      "nullifier_hash": "724824a0612445be1337f342ca5164acb8f586848a4edbc3a20c6fd3e57d844b",
-      "commitment_hash": "883a8d70a296addbd0b441af678fc87bdb436b8df4afe47ec9099caeb5976916",
-      "submitted_at_bucket": "2026-12-02T19:35:00+00:00"
+      "id": "11117a53-484e-42df-933f-76d2b2a59788",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "75d63163-d7fe-4ff2-aba9-0bdd414e536e",
+      "nullifier_hash": "3f10754760c8a1174a4695c5b90d9615ec2bca1f46ac2d7380c30d1bbdaa0a44",
+      "commitment_hash": "51898d74a9fcd907beab7aa0a3bde516f0ef83230a89fe151e283fb643e277e5",
+      "submitted_at_bucket": "2026-12-03T12:20:00+05:00"
     },
     {
-      "id": "bb5afc8d-5814-4c1c-a7b9-6ede35ea18bf",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "a1b64417-531c-41f7-8c99-3a5da8ca31d1",
-      "nullifier_hash": "2f05202403b6f6ca74d69e3db968497e076efd493af8f6ad494be9a4ff001ee9",
-      "commitment_hash": "1e2c95765f06a44085b524ed28ff123ef0024c4094583f4e460998ecac45e1a1",
-      "submitted_at_bucket": "2026-12-02T19:35:00+00:00"
+      "id": "2ee1a353-3e28-466c-bd73-29883f218324",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "75d63163-d7fe-4ff2-aba9-0bdd414e536e",
+      "nullifier_hash": "d23764fecd02713cb9ae28cd8ba6d128593ba2d110a7373f9a43217e74148e8e",
+      "commitment_hash": "b5f797b7468b1dcc22428a1644c99faf4b09eb2eb1016227d67ce4ccd1108ed2",
+      "submitted_at_bucket": "2026-12-03T12:20:00+05:00"
     },
     {
-      "id": "40c39ef6-9d87-4591-983b-cc902d0b4493",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "a1b64417-531c-41f7-8c99-3a5da8ca31d1",
-      "nullifier_hash": "0b06077b3213391a48422efa66d577a7667d665b28c40d552a676b944934cc9c",
-      "commitment_hash": "6b327ce8ee384f3d49c54473767a4d5f6d0f0f6733af8e81121a74cc035ae54d",
-      "submitted_at_bucket": "2026-12-02T19:35:00+00:00"
+      "id": "8e424091-bc91-4507-a356-4c77ae3321dc",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "75d63163-d7fe-4ff2-aba9-0bdd414e536e",
+      "nullifier_hash": "026037c73077d5be72d4004c9686c38dfbcf1617de7c196e3be6663a2396c11f",
+      "commitment_hash": "eea376ef57a5c744047a210f62cda675c1c1a42a3d63f3e0f63c1799bd6ae756",
+      "submitted_at_bucket": "2026-12-03T12:20:00+05:00"
     },
     {
-      "id": "b33b8b7d-c645-4002-8b27-00f9ac0bf400",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "a1b64417-531c-41f7-8c99-3a5da8ca31d1",
-      "nullifier_hash": "4e35e2031a3ac8f4ad8d88d898f6b5922c1e1889b7763e60a7424c029c7edce5",
-      "commitment_hash": "b326bde51deb43e4ee741dfc98d594668cb1ef5f1dff772ebc9a32e7d6372136",
-      "submitted_at_bucket": "2026-12-02T19:35:00+00:00"
+      "id": "6e7d0b65-34f7-4e7a-8e1e-9aa231cf0d7e",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "75d63163-d7fe-4ff2-aba9-0bdd414e536e",
+      "nullifier_hash": "1c0ee8da941f9354c23829560cb3818e3a12c6ad8a6c2289848e67badf987a7b",
+      "commitment_hash": "4609aa75f0187d9a60ee7200ed83471ceae4ae556fc1a15010596da4e6c413c4",
+      "submitted_at_bucket": "2026-12-03T12:20:00+05:00"
     },
     {
-      "id": "aa56e5a9-8a8a-472d-8085-7a3db6894e3e",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "a1b64417-531c-41f7-8c99-3a5da8ca31d1",
-      "nullifier_hash": "c4213b0f0fa7568494ba2a5980a46e2cb5eae468ad7fd3c6f552efad0a641bb0",
-      "commitment_hash": "e97b83d39db6c335696d97496494c7a02b315d1b4c6304360cfb40bc6cff1fad",
-      "submitted_at_bucket": "2026-12-02T19:35:00+00:00"
+      "id": "3b18a073-7e4f-4350-a359-7071b17ee8e1",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "75d63163-d7fe-4ff2-aba9-0bdd414e536e",
+      "nullifier_hash": "6d3fbe73ac337ec39b8d650ad7dba2be186b60d81106bd615c6e567d7b921ae3",
+      "commitment_hash": "dbe9c7c9303f6eb05ba7afd3c428faeb01abde34a95ac3370490158f2b377e37",
+      "submitted_at_bucket": "2026-12-03T12:20:00+05:00"
     },
     {
-      "id": "188474a4-8fb7-4778-af9b-e37e1b1399a4",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "a1b64417-531c-41f7-8c99-3a5da8ca31d1",
-      "nullifier_hash": "1132e8b46fa940718a0e87fbc7c5852ff0ecb34f7ed5775a9ce38bd742970239",
-      "commitment_hash": "804641da42ff26a9f8c85e63ec27f95a7c2a63dbde8f8872be091c4b194c3c65",
-      "submitted_at_bucket": "2026-12-02T19:35:00+00:00"
+      "id": "c1b54cb3-a9cc-4ebd-9c97-7ae2a306941c",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "75d63163-d7fe-4ff2-aba9-0bdd414e536e",
+      "nullifier_hash": "6380cd2581d4a5a8b16b744050200be62abb9032bf846597d185b916aab246da",
+      "commitment_hash": "ead064c13bc6ca7cfc2eef3c6ede5d168b829604befbd0d30b54d8fb062bc734",
+      "submitted_at_bucket": "2026-12-03T12:20:00+05:00"
     },
     {
-      "id": "fa2242b8-41c7-4039-9d3f-aa661ff4eee1",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "ad5e24b6-9e52-48da-a9af-508b47a035ce",
-      "nullifier_hash": "ef3f5854da6885988d39cdc72cdf46df520a771b1b4880b21a65544e789df0d6",
-      "commitment_hash": "484927cd20bf927ac9fac5226d3c8e20bb9aa39de38baf296fa143c61c7f32c1",
-      "submitted_at_bucket": "2026-12-02T19:35:00+00:00"
+      "id": "2c7669ca-b584-4f04-84f8-4c1a570a9391",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "7e2d9c43-2799-4a8a-b402-67a8cadf4af7",
+      "nullifier_hash": "ee6377a749630f797acaeec93e7ca51505289cb6e8bcef3901b53653ef6d4dfb",
+      "commitment_hash": "655a6f2e664b340968cd22450fb2952c4c54e291eb59569de668f7f6be7b1208",
+      "submitted_at_bucket": "2026-12-03T12:20:00+05:00"
     },
     {
-      "id": "bc9a1c44-67d9-44b9-a370-3efef4f803f6",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "ad5e24b6-9e52-48da-a9af-508b47a035ce",
-      "nullifier_hash": "9738e63b660f89f6483feee5e6dea9d2657acd496fecdcb1cab2ddb9bb6303c7",
-      "commitment_hash": "5c513735f0351e8f7914ccf60e6150b0e7295d0faed0091e27420c5b95105ffa",
-      "submitted_at_bucket": "2026-12-02T19:35:00+00:00"
+      "id": "ff3babad-d7c5-4512-9c14-afbd53025404",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "7e2d9c43-2799-4a8a-b402-67a8cadf4af7",
+      "nullifier_hash": "d1d9e82951ef0f01e8ecc2324cd8884a866e43a149bcd7b48d8b2c761c84162b",
+      "commitment_hash": "d7605133c117127d1fe619b4cda00ae0084ab02e3007149cf5e5492da58ea505",
+      "submitted_at_bucket": "2026-12-03T12:20:00+05:00"
     },
     {
-      "id": "745734a5-4619-40e4-93b5-b8890d905378",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "ad5e24b6-9e52-48da-a9af-508b47a035ce",
-      "nullifier_hash": "65a788ce2aab1a3fd29fa6979a09603e55c86191eecd584d3502d215b6deb309",
-      "commitment_hash": "f0e0f4d0218da8f9345c5ea93dc00c882b3eccc71daa64ab9bdd92a09efbed11",
-      "submitted_at_bucket": "2026-12-02T19:35:00+00:00"
+      "id": "14fd2799-2cee-4ec8-945b-9951c7337341",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "7e2d9c43-2799-4a8a-b402-67a8cadf4af7",
+      "nullifier_hash": "2be7b99d431dca08d03e04b6919004fa5eaa4d4ee23edb0365981f3215f735d7",
+      "commitment_hash": "bc6cae6b485c7dc0be28cab3419b67390eb3e3008e14fd9d35cdab202875314e",
+      "submitted_at_bucket": "2026-12-03T12:20:00+05:00"
     },
     {
-      "id": "8691e354-e3ef-4f26-b588-08154b1914d4",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "ad5e24b6-9e52-48da-a9af-508b47a035ce",
-      "nullifier_hash": "2ee4a73f8cd5a233196ffc7d7520cbc815fd7cf5decfc8fc52caf42f583ce84e",
-      "commitment_hash": "04ba804a3dcf5d5a3c44d1cd75191d8c14dec0e13e19ed78303f02e7e472894f",
-      "submitted_at_bucket": "2026-12-02T19:35:00+00:00"
+      "id": "e3edce20-d742-48e5-89b5-caff93e3aae3",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "7e2d9c43-2799-4a8a-b402-67a8cadf4af7",
+      "nullifier_hash": "78ead7ec7d066f07c989de375b45283d44670bfffacaea6196c0cc00b113bcc2",
+      "commitment_hash": "4433811124ba34ca465658ceb3a37dfe2cf344e256cbd87b47f0134c0d074f09",
+      "submitted_at_bucket": "2026-12-03T12:20:00+05:00"
     },
     {
-      "id": "6bdb026f-a0d6-4f1c-a22d-961718b5058b",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "ad5e24b6-9e52-48da-a9af-508b47a035ce",
-      "nullifier_hash": "b9b8cc289c9e840d3cb742d2fec23eebb52e1bf47f8aeee46097c8a2db758434",
-      "commitment_hash": "7387e93d080bc9b2a602ceab998dc1658d5eb0320178152d4b42ed64acf4388e",
-      "submitted_at_bucket": "2026-12-02T19:35:00+00:00"
+      "id": "b721f82e-45bc-4bf6-8aed-f9d2afeeac06",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "7e2d9c43-2799-4a8a-b402-67a8cadf4af7",
+      "nullifier_hash": "0a8cb2b6e2306d037845f1f2e6bd66c946953f1867cac4d7616407134938cd76",
+      "commitment_hash": "6facb023730145110099c3b8366ab269b8f16f618f3779850d4a547b24011f78",
+      "submitted_at_bucket": "2026-12-03T12:20:00+05:00"
     },
     {
-      "id": "361fea76-d3df-4111-aa4a-267d6c5daf4f",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "ad5e24b6-9e52-48da-a9af-508b47a035ce",
-      "nullifier_hash": "3be892ef58ff3ae8c4708a8e09b87e894cd7eb36aeb19dd8c6360201709f1c8b",
-      "commitment_hash": "e60c4e31746535553ff807a214690cdf1f1507a85146e8480e3509b128fa518e",
-      "submitted_at_bucket": "2026-12-02T19:35:00+00:00"
+      "id": "1bb5f7be-ad4f-4a74-82bd-46f4be5688d4",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "7e2d9c43-2799-4a8a-b402-67a8cadf4af7",
+      "nullifier_hash": "66528bb910a67d9609b251f896f3bef3a5dd560748a92a791e0269fbee9c9b90",
+      "commitment_hash": "6f4b25ba15cf7fe110e61ed460dbfebdec63d5fe524023314beff6c80688a106",
+      "submitted_at_bucket": "2026-12-03T12:20:00+05:00"
     },
     {
-      "id": "030b9d57-6e70-4e6f-976f-454012bb4c7f",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "ad5e24b6-9e52-48da-a9af-508b47a035ce",
-      "nullifier_hash": "b1e723d1108afab63aef1001859b77155cb82d4ca1aa473d2f2c14367367e1e6",
-      "commitment_hash": "3d4f71da2c59920dd567cda46a78de1b68e73f4a62e8fd0c73d4ac82b6e7a077",
-      "submitted_at_bucket": "2026-12-02T19:35:00+00:00"
+      "id": "92feeb34-49bc-453e-9e8a-85f169f10352",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "7e2d9c43-2799-4a8a-b402-67a8cadf4af7",
+      "nullifier_hash": "4de082c836a0cd6841eedbc5bf52d9f2743d98691c1f1d90f918f76c17c4eb5d",
+      "commitment_hash": "28e91edffbb737f67b75f94f2fc5d9a67a1e186d3d8cd036286fe7352d221c7a",
+      "submitted_at_bucket": "2026-12-03T12:20:00+05:00"
     },
     {
-      "id": "6a4b6a68-1903-48c9-b7b8-e41988c4bf14",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "ad5e24b6-9e52-48da-a9af-508b47a035ce",
-      "nullifier_hash": "3efdc5309fe3493a8971108ffc6270398e3036fb3e0a160c601e8ab95ba3fc97",
-      "commitment_hash": "40dea4cb0481208069b4150ec90780f03361188c68567511ddd14e6074ba3d00",
-      "submitted_at_bucket": "2026-12-02T19:35:00+00:00"
+      "id": "025ff7f8-5f94-43a2-8e84-5315d6f64717",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "7e2d9c43-2799-4a8a-b402-67a8cadf4af7",
+      "nullifier_hash": "ccbf3eaf80cf1ef73f517c52a1388281bc4ae613e9ac8d9543fc2fddfd396208",
+      "commitment_hash": "9f4f859044388c863a9c73668bf8dd53ca7a14192cf6ef64a7ee380b44335e35",
+      "submitted_at_bucket": "2026-12-03T12:20:00+05:00"
     },
     {
-      "id": "342cad6b-d326-4cdd-8a6d-0ca407311226",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "ad5e24b6-9e52-48da-a9af-508b47a035ce",
-      "nullifier_hash": "7ab2afcfa968c811a7866bf7e811b896963a8cdfb5e57e04e4a075bea8c600cc",
-      "commitment_hash": "22dc8792563c0363a68ec03d60a57ac5dc365d785a0a77d471f82f237abb232a",
-      "submitted_at_bucket": "2026-12-02T19:35:00+00:00"
+      "id": "85aabc32-0100-4057-8b0f-6d71c31c2ed0",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "7e2d9c43-2799-4a8a-b402-67a8cadf4af7",
+      "nullifier_hash": "6df710d56938641c54c82de82eafc565bc3d31da809af950d20fef3e87f3aa50",
+      "commitment_hash": "7cee3132c04a57b938fce389801c021e1f357843e9d0ff89c9efdb8df599f37b",
+      "submitted_at_bucket": "2026-12-03T12:20:00+05:00"
     },
     {
-      "id": "6568e14f-49a8-4a51-9bb8-3d5efc664e52",
-      "election_id": "ef35b8ff-de9a-47ce-9c3c-59c0333e53c1",
-      "batch_id": "ad5e24b6-9e52-48da-a9af-508b47a035ce",
-      "nullifier_hash": "b7ece61f03c484772696d3e615891997686f780160e1e57e8afaf5a709fc1f03",
-      "commitment_hash": "933ef2a58f76ac3292ea3b2710022e0eeed225e188ebc0fc6363c85d0ea96ed5",
-      "submitted_at_bucket": "2026-12-02T19:35:00+00:00"
+      "id": "88d3b664-5b9a-474c-b633-ac8b650b8f88",
+      "election_id": "0a146c36-adbf-4db8-8b7c-a751942553c0",
+      "batch_id": "7e2d9c43-2799-4a8a-b402-67a8cadf4af7",
+      "nullifier_hash": "93ece6ed9e5fe7a487c68d95de2af473c72fdfed0f11cff9c287aff4f8e0b912",
+      "commitment_hash": "d14521feb4c685b09558d2322b08692a84c6061d8fcc9f6024bcb41a3ddda5a4",
+      "submitted_at_bucket": "2026-12-03T12:20:00+05:00"
     }
   ]
 }

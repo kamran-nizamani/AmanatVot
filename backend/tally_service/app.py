@@ -1,7 +1,6 @@
 """Module 4: Anonymous Encrypted Voting & Tally Engine (FastAPI microservice)."""
 from __future__ import annotations
 
-import sqlite3
 import uuid
 from collections import Counter
 
@@ -91,7 +90,7 @@ def set_eligibility(election_id: str, req: EligibilityRequest, claims=Depends(re
             """INSERT INTO election_eligibility (id, election_id, voter_id, is_eligible, granted_by, created_at)
                VALUES (?, ?, ?, ?, ?, ?)
                ON CONFLICT(election_id, voter_id) DO UPDATE SET is_eligible=excluded.is_eligible""",
-            (str(uuid.uuid4()), election_id, req.voter_id, 1 if req.is_eligible else 0, claims["sub"], now),
+            (str(uuid.uuid4()), election_id, req.voter_id, bool(req.is_eligible), claims["sub"], now),
         )
     return {"election_id": election_id, "voter_id": req.voter_id, "is_eligible": req.is_eligible}
 

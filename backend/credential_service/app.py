@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import hashlib
-import sqlite3
 import uuid
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException
@@ -64,35 +63,35 @@ def issue_blind_credential(req: BlindIssueRequest, claims=Depends(require_user))
     blinded_req_hash = hashlib.sha256(req.blinded_message_hex.encode("ascii")).hexdigest()
     bucket = utc_bucket_iso()
 
-    with db.connect("credential", immediate=True) as conn:
+    duplicate = False
+    with db.connect("credential") as conn:
         elig = conn.execute(
             "SELECT is_eligible FROM election_eligibility WHERE election_id = ? AND voter_id = ?",
             (req.election_id, voter_id),
         ).fetchone()
         if not elig or not elig["is_eligible"]:
             raise HTTPException(status_code=403, detail="Voter is not eligible for this election")
-        try:
-            conn.execute(
-                """INSERT INTO credential_issuance (id, election_id, voter_id, blinded_request_hash, status, issued_at_bucket)
-                   VALUES (?, ?, ?, ?, 'issued', ?)""",
-                (str(uuid.uuid4()), req.election_id, voter_id, blinded_req_hash, bucket),
-            )
-        except sqlite3.IntegrityError:
-            conn.execute(
-                """INSERT INTO credential_audit (id, election_id, event_type, blinded_request_hash, outcome, created_at_bucket)
-                   VALUES (?, ?, 'duplicate_request', ?, 'rejected', ?)""",
-                (str(uuid.uuid4()), req.election_id, blinded_req_hash, bucket),
-            )
-            raise HTTPException(status_code=409, detail="Credential already issued for this voter in this election")
-
-        n, _e, d = load_rsa_private_numbers(election["blind_private_key_pem"])
-        blind_sig = sign_blinded(blinded_int, d, n)
-
+        # One credential per (election, voter) is enforced by the UNIQUE constraint.
+        claimed = conn.execute(
+            """INSERT INTO credential_issuance (id, election_id, voter_id, blinded_request_hash, status, issued_at_bucket)
+               VALUES (?, ?, ?, ?, 'issued', ?) ON CONFLICT (election_id, voter_id) DO NOTHING""",
+            (str(uuid.uuid4()), req.election_id, voter_id, blinded_req_hash, bucket),
+        )
+        duplicate = claimed.rowcount == 0
         conn.execute(
             """INSERT INTO credential_audit (id, election_id, event_type, blinded_request_hash, outcome, created_at_bucket)
-               VALUES (?, ?, 'blind_issue', ?, 'issued', ?)""",
-            (str(uuid.uuid4()), req.election_id, blinded_req_hash, bucket),
+               VALUES (?, ?, ?, ?, ?, ?)""",
+            (str(uuid.uuid4()), req.election_id,
+             "duplicate_request" if duplicate else "blind_issue", blinded_req_hash,
+             "rejected" if duplicate else "issued", bucket),
         )
+
+    # The audit row above is committed even when the request is rejected.
+    if duplicate:
+        raise HTTPException(status_code=409, detail="Credential already issued for this voter in this election")
+
+    n, _e, d = load_rsa_private_numbers(election["blind_private_key_pem"])
+    blind_sig = sign_blinded(blinded_int, d, n)
 
     return {
         "election_id": req.election_id,

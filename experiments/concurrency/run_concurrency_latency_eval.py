@@ -22,8 +22,8 @@ from shared.deps import reset_db_singleton
 
 
 def run_benchmark(n_ballots: int = 30, race_threads: int = 10) -> dict:
-    with tempfile.TemporaryDirectory() as td:
-        reset_db_singleton(td)
+    if True:
+        reset_db_singleton()
         client = TestClient(app)
 
         # Admin setup
@@ -90,7 +90,7 @@ def run_benchmark(n_ballots: int = 30, race_threads: int = 10) -> dict:
 
         return {
             "experiment": "concurrency_and_latency_benchmark",
-            "data_source": "live_fastapi_local_benchmark",
+            "data_source": "live_fastapi_postgresql_benchmark",
             "ballots_submitted": n_ballots - 1,
             "token_verify_latency_ms": {
                 "p50": round(float(np.percentile(verify_latencies_ms, 50)), 3),

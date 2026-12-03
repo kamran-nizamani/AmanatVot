@@ -5,22 +5,26 @@ import os
 from typing import Dict, Optional
 from fastapi import Header, HTTPException
 from shared.auth import decode_access_token
-from shared.db import IsolatedDBManager
+from shared.db import PgDBManager, apply_schema
 
-_DB_MGR: Optional[IsolatedDBManager] = None
+_DB_MGR: Optional[PgDBManager] = None
 
 
-def get_db() -> IsolatedDBManager:
+def get_db() -> PgDBManager:
     global _DB_MGR
-    if _DB_MGR is None or str(_DB_MGR.db_dir) != os.environ.get("AMANATVOTE_DB_DIR", str(_DB_MGR.db_dir)):
-        _DB_MGR = IsolatedDBManager()
+    if _DB_MGR is None:
+        _DB_MGR = PgDBManager()
     return _DB_MGR
 
 
-def reset_db_singleton(db_dir: str) -> IsolatedDBManager:
+def reset_db_singleton(dsn: Optional[str] = None) -> PgDBManager:
+    """Drop and recreate all schemas (tests / experiments only)."""
     global _DB_MGR
-    os.environ["AMANATVOTE_DB_DIR"] = db_dir
-    _DB_MGR = IsolatedDBManager(db_dir)
+    if _DB_MGR is not None:
+        _DB_MGR.dispose()
+    dsn = dsn or os.environ["DATABASE_URL"]
+    apply_schema(dsn, drop_first=True)
+    _DB_MGR = PgDBManager(dsn)
     return _DB_MGR
 
 

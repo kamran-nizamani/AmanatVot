@@ -14,6 +14,19 @@ BEGIN
   IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'audit_role') THEN CREATE ROLE audit_role; END IF;
 END $$;
 
+
+-- Let the owner login switch into each service role (PostgreSQL 16 no longer grants SET automatically).
+DO $$
+DECLARE r TEXT;
+BEGIN
+  FOREACH r IN ARRAY ARRAY['identity_role','credential_role','ballot_role','tally_role','audit_role'] LOOP
+    BEGIN
+      EXECUTE format('GRANT %I TO CURRENT_USER WITH INHERIT FALSE, SET TRUE', r);
+    EXCEPTION WHEN OTHERS THEN NULL;
+    END;
+  END LOOP;
+END $$;
+
 CREATE TABLE IF NOT EXISTS identity_schema.users (
     id TEXT PRIMARY KEY,
     email TEXT UNIQUE NOT NULL,
@@ -185,9 +198,12 @@ CREATE TABLE IF NOT EXISTS audit_schema.audit_logs (
 GRANT USAGE ON SCHEMA identity_schema TO identity_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA identity_schema TO identity_role;
 GRANT USAGE ON SCHEMA credential_schema TO credential_role;
-GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA credential_schema TO credential_role;
+GRANT SELECT, INSERT ON ALL TABLES IN SCHEMA credential_schema TO credential_role;
+GRANT UPDATE ON credential_schema.election_eligibility TO credential_role;
 GRANT USAGE ON SCHEMA ballot_schema TO ballot_role;
-GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA ballot_schema TO ballot_role;
+GRANT SELECT, INSERT ON ALL TABLES IN SCHEMA ballot_schema TO ballot_role;
+-- Ballots and spent nullifiers are append-only: only batch bookkeeping may be updated.
+GRANT UPDATE ON ballot_schema.ballot_batches TO ballot_role;
 GRANT USAGE ON SCHEMA tally_schema TO tally_role;
 GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA tally_schema TO tally_role;
 GRANT USAGE ON SCHEMA audit_schema TO audit_role;

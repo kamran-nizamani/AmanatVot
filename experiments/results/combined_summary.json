@@ -49,17 +49,17 @@
   },
   "concurrency_latency_results": {
     "experiment": "concurrency_and_latency_benchmark",
-    "data_source": "live_fastapi_local_benchmark",
+    "data_source": "live_fastapi_postgresql_benchmark",
     "ballots_submitted": 29,
     "token_verify_latency_ms": {
-      "p50": 0.245,
-      "p95": 0.267,
-      "mean": 0.249
+      "p50": 0.184,
+      "p95": 0.222,
+      "mean": 0.191
     },
     "ballot_submit_latency_ms": {
-      "p50": 5.311,
-      "p95": 6.763,
-      "mean": 5.5
+      "p50": 4.782,
+      "p95": 8.386,
+      "mean": 5.381
     },
     "concurrent_duplicate_attack": {
       "parallel_threads": 10,
