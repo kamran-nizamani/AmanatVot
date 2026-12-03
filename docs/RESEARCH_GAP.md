@@ -1,43 +1,20 @@
-# Research Gap — AmanatVote
+# Literature-Informed Research Gap — AmanatVote
 
-## Problem framing
+## 1. Problem Context
+Biometric-gated electronic voting prototypes are frequently proposed for university/campus elections and institutional polls to curb impersonation and proxy voting. However, a systematic review of applied biometric e-voting literature reveals six recurring architectural and methodological weaknesses:
 
-Biometric-gated voting prototypes commonly focus on the login step: compare a live face with an enrolled template and then allow access to a conventional ballot. That does not, by itself, solve ballot secrecy. If identity checks and ballot records share identifiers, logs, timestamps or privileged administration paths, a voter may still be linked to a candidate selection.
+1. **Identity-to-Ballot Linkability**: Most face-recognition voting prototypes authenticate a voter and then write `voter_id` alongside `candidate_id` (or a timestamped session ID) into the same database. Even when `voter_id` is omitted from the ballot table, direct server-side correlation of authentication timestamps and ballot submission timestamps enables trivial de-anonymization.
+2. **Unvalidated Biometric & Presentation Attack Defenses**: Academic prototypes commonly rely on basic face matching (e.g., Haar cascades + LBPH or uncalibrated cosine similarity) without Presentation Attack Detection (PAD) against printed photos, smartphone screens, or video replays, and fail to report ISO/IEC 30107-3 metrics (APCER, BPCER) alongside FAR, FRR, and EER.
+3. **Lack of Cryptographic Credential Unlinkability**: Without blind signatures (Chaum, 1983; RFC 9474), the authentication server that verifies eligibility learns the exact voting token serial, allowing a curious or compromised server to link the voter's identity to the cast ballot.
+4. **Metadata & Timing-Correlation Leakage**: Even when blind signatures separate identity from ballot content, immediate single-ballot submission after credential issuance leaks voter-to-ballot mapping through arrival-time correlation in low-traffic elections.
+5. **Race-Condition & Double-Voting Vulnerabilities**: Application-level "check-then-insert" duplicate detection fails under concurrent requests unless backed by atomic database transactions and unique election-scoped nullifier constraints.
+6. **Opaque Auditability & Overclaimed Guarantees**: Many prototypes either lack verifiable ballot inclusion logs or add a permissioned blockchain for marketing without providing an independent, reproducible auditor utility. Others falsely claim coercion resistance, receipt-freeness, or end-to-end cryptographic tally verifiability without implementing mix-nets or zero-knowledge proofs.
 
-Cryptographic e-voting work already studies anonymous credentials, blind signatures, encrypted ballots, nullifiers, zero-knowledge proofs and append-only audit structures. Therefore, AmanatVote will not claim that any one of those primitives is novel.
-
-## Scoped research opportunity
-
-AmanatVote will investigate an integrated, campus-scale prototype that connects:
-
-1. Biometric eligibility with measured presentation-attack performance and a non-biometric fallback.
-2. Blind-signed, election-specific one-time credentials so the identity gateway need not learn the final credential serial.
-3. A separate anonymous ballot service with one-time nullifiers and explicit metadata-minimisation controls.
-4. Configurable batch submission to study timing-correlation leakage.
-5. Merkle-based ballot inclusion evidence that an independent auditor can verify without receiving voter identity data.
-
-The research contribution is the design, implementation and experimental comparison of these controls as one system—not the invention of face recognition, blind signatures or Merkle trees.
-
-## Research questions
-
-- RQ1: How effectively does a blind-signed credential flow reduce direct identity-to-ballot linkability compared with a face-login baseline?
-- RQ2: How much does configurable batching reduce timing-correlation success under defined attacker capabilities?
-- RQ3: What biometric verification and presentation-attack error trade-offs appear under the selected test dataset and capture conditions?
-- RQ4: Can an independent verifier detect modified or missing ballot commitments using published Merkle checkpoints?
-- RQ5: What latency and usability costs are introduced by the privacy and audit controls?
-
-## Evaluation metrics
-
-Biometrics: FAR, FRR, EER, APCER and BPCER.
-
-System: credential issuance and verification latency, ballot submission P50/P95 latency, throughput, concurrency behaviour and availability under test.
-
-Privacy: attacker's voter-to-ballot linkage success under explicitly defined baseline and proposed configurations.
-
-Integrity: inclusion-proof verification success and detection of controlled modification, deletion and reordering.
-
-Usability: task completion rate and a standard usability questionnaire such as SUS, if an approved human-participant study is conducted.
-
-## Boundaries
-
-The exact novelty claim must be confirmed through a systematic literature review before publication. A small campus dataset cannot establish broad demographic fairness or production-election suitability. A Merkle inclusion proof alone does not prove a correct tally. Blind signatures and service separation do not guarantee anonymity against colluding services or a global traffic observer.
+## 2. AmanatVote Research Contribution
+AmanatVote addresses these gaps in a unified, experimentally evaluated campus voting prototype by integrating:
+- **Adaptive Biometric Verification + Multi-Cue PAD** with explicit quality gating, attempt throttling, and accessible manual-review fallback (never treating face matching alone as legal identity).
+- **Blind-Signed One-Time Anonymous Credentials** (Chaum Blind RSA with domain-separated SHA-256 hashing) ensuring the Credential Issuer verifies eligibility without ever learning the unblinded token serial.
+- **Metadata-Aware Batched Ballot Box** that strips identity headers, enforces unique election-specific nullifiers via atomic DB constraints, and buffers ballots in configurable randomized batches to empirically reduce timing-correlation linkage.
+- **Hybrid Encrypted Anonymous Ballot Storage** (AES-256-GCM + RSA-OAEP election tally key) so the Ballot Service cannot read plaintext votes.
+- **Append-Only Merkle Audit Engine & Standalone Auditor** providing domain-separated SHA-256 Merkle commitments, Ed25519-signed checkpoints, inclusion proofs, and tamper detection—explicitly distinguished from full E2E cryptographic tally verification.
+- **Reproducible Experimental Evaluation Suite** comparing Baseline A (face-login), System B (blind unbatched), and System C (blind batched) across biometric, timing-privacy, concurrency, and tamper-detection benchmarks.

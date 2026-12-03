@@ -1,44 +1,26 @@
-# Threat Model — Initial Version
+# Threat Model — AmanatVote
 
-## Assets
+## 1. Assets Protected
+- **Ballot Secrecy**: Unlinkability between a voter's legal/campus identity and their candidate choice.
+- **Election Integrity**: One eligible voter, at most one counted vote; tamper-evident ballot log.
+- **Biometric Privacy**: Protection of facial templates against theft and reconstruction; non-retention of raw facial video/frames.
+- **Credential Unforgeability**: Prevention of unauthorized or duplicate anonymous voting tokens.
 
-- Voter account and eligibility data.
-- Face templates and verification events.
-- Anonymous credential secrets and signatures.
-- Ballot ciphertexts and one-time nullifiers.
-- Election configuration and candidate data.
-- Tally output and audit commitments.
-- Signing/encryption keys and database credentials.
+## 2. Adversary Capabilities & Mitigations
 
-## Adversaries
+| Threat / Attack Vector | Adversary Model | AmanatVote Mitigation | Residual Risk / Limitation |
+|---|---|---|---|
+| **Biometric Spoofing (Photo / Phone Screen / Replay)** | Impostor presenting printed photo or smartphone display | Multi-cue PAD (FFT Moiré, Laplacian texture, HSV/YCrCb gamut, motion challenge) + quality gating + throttling | Software-only RGB PAD has non-zero APCER against high-res displays; hardware depth/IR sensors not assumed. |
+| **Curious Credential Issuer** | Honest-but-curious Identity/Credential admin attempting to read votes | Blind RSA signature: issuer never sees `token_serial` or `nullifier` | Collusion between Credential Issuer and Ballot Service with exact network logs can narrow anonymity set. |
+| **Timing-Correlation Attack** | Passive observer correlating `credential_issuance.issued_at` with `anonymous_ballots.committed_at` | Configurable randomized batch queue (`batch_size` / `batch_window_sec`) + timestamp coarsening + no shared request IDs | In very low-turnout windows (1 voter per batch window), timing correlation still leaks linkage. |
+| **Concurrent Double Voting (Race Condition)** | Malicious voter firing parallel HTTP requests with same credential | Atomic DB transaction + `UNIQUE(election_id, nullifier_hash)` constraint in `spent_nullifiers` | Protected within single authoritative DB; distributed multi-master replication would require serializable consensus. |
+| **Database Tampering (Modify/Delete/Reorder Ballots)** | Compromised Ballot DB admin post-election | Append-only `merkle_commitments` + Ed25519-signed `merkle_checkpoints` + standalone offline auditor | Detects post-commitment tampering; does NOT prove ballots were decrypted honestly without ZKP tallying. |
+| **Network-Level Traffic Analysis** | Global passive adversary (ISP / campus Wi-Fi operator) | HTTPS/TLS, separate service origins, stripped correlation headers | **No complete network anonymity**: IP-level correlation is possible without Tor/mixnet transport. |
+| **Coercion / Vote Buying** | Coercer demanding proof of how voter voted | Receipt contains only ballot commitment & Merkle proof, NEVER candidate choice | **Not coercion-resistant or receipt-free**: coercer watching the voter's screen can still observe choice. |
 
-- Unauthenticated internet attacker.
-- Registered voter attempting multiple votes.
-- Malicious voter attempting photo/video replay or injection.
-- Compromised administrator account.
-- Curious or malicious identity-service operator.
-- Curious or malicious ballot-service operator.
-- Colluding identity and ballot operators.
-- Network observer performing timing correlation.
-- Database reader or backup-store attacker.
-
-## Primary threats and planned controls
-
-| Threat | Planned control | Residual limitation |
-|---|---|---|
-| Printed photo / screen replay | PAD model, randomized challenge, capture integrity checks | No single detector blocks every presentation attack |
-| False biometric rejection | Retry and independent fallback review | Fallback must not become an easy bypass |
-| Duplicate voting | Election-scoped nullifier plus database uniqueness and transaction | Issuance/eligibility protocol must prevent duplicate credentials |
-| Identity-to-ballot linkage | Blind signature, separate services, no voter_id in ballot table | Collusion, timing and infrastructure metadata remain risks |
-| Timing correlation | Batching, coarse timestamps, minimal logs | Global observer may still correlate traffic |
-| Ballot tampering | Encrypted ballot, signed checkpoints, Merkle proofs | Inclusion proof alone does not prove correct tally |
-| Admin privilege abuse | Least privilege, dual control, immutable external checkpoints | Compromised key or colluding admins may remain powerful |
-| Secret leakage | Secret manager, key rotation and least privilege | Host compromise can expose active secrets |
-
-## Explicitly out of scope for this prototype
-
-- Government-grade voter identity proofing.
-- Coercion resistance and receipt-freeness unless separately implemented and evaluated.
-- Protection against a global passive traffic observer.
-- Formal end-to-end verifiable tallying unless a suitable cryptographic tally protocol is implemented.
-- Certification for public elections.
+## 3. Explicit Non-Claims
+AmanatVote does **not** claim:
+- Production-election legal certification.
+- Complete network anonymity against global traffic observers.
+- Receipt-freeness or coercion resistance.
+- End-to-end cryptographic tally verifiability (Merkle proofs verify *ballot inclusion*, not *zero-knowledge decryption correctness*).

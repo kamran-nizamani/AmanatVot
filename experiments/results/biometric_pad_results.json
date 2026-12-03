@@ -1,0 +1,21 @@
+{
+  "experiment": "biometric_and_pad_evaluation",
+  "data_source": "synthetic_procedural",
+  "embedding_backend": "opencv_hog_dct_offline",
+  "identities": 25,
+  "genuine_pairs": 25,
+  "impostor_pairs": 300,
+  "mean_genuine_similarity": 0.9868,
+  "mean_impostor_similarity": 0.8381,
+  "calibrated_threshold": 0.95,
+  "FAR_at_calibrated_threshold": 0.05,
+  "FRR_at_calibrated_threshold": 0.0,
+  "EER": 0.025,
+  "BPCER": 0.0,
+  "APCER_by_attack": {
+    "printed_photo": 0.0,
+    "screen_replay": 0.0
+  },
+  "APCER_worst_case": 0.0,
+  "disclaimer": "Measured on synthetic procedural faces/spoofs offline; replace with LFW/CelebA-Spoof + ArcFace ONNX for thesis publication."
+}

@@ -1,0 +1,13 @@
+{
+  "experiment": "merkle_tamper_detection",
+  "data_source": "live_audit_bundle_tamper_injection",
+  "clean_bundle_verified": true,
+  "modification_detection_rate": 1.0,
+  "deletion_detection_rate": 1.0,
+  "reordering_detection_rate": 1.0,
+  "trials": {
+    "modification": 25,
+    "deletion": 25,
+    "reordering": 27
+  }
+}

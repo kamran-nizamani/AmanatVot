@@ -1,10 +1,7 @@
-# Known Limitations — Phase 1
+# Limitations & Scope Boundaries
 
-- The frontend is a visual shell only; forms and buttons do not authenticate users or submit votes.
-- The backend exposes only liveness and database readiness endpoints.
-- No Neon project credentials were supplied, so a live database connection and migration could not be verified.
-- No face model, presentation-attack detector or biometric dataset is included.
-- No cryptographic credential issuance, nullifier, encrypted ballot or tally protocol is implemented.
-- No Merkle tree or independent auditor tool is implemented.
-- The design does not guarantee anonymity against service collusion or global traffic analysis.
-- The project is not suitable for real public elections.
+1. **Not Certified for Statutory/Public Elections**: AmanatVote is a research prototype for campus/institutional elections and experimental evaluation.
+2. **No Complete Network Anonymity**: Without an anonymous transport layer (e.g., Tor or a multi-party mixnet), a global network adversary or colluding Identity + Ballot servers observing IP addresses can correlate sessions.
+3. **No Coercion Resistance / Receipt-Freeness**: Although receipts do not reveal candidate choices, an over-the-shoulder coercer can observe the voter during casting.
+4. **Inclusion Verification != End-to-End Tally Verification**: Merkle inclusion proofs prove that an encrypted ballot was committed and not tampered with post-commitment. They do not mathematically prove that the Tally Service decrypted every ballot honestly (which would require threshold ElGamal + NIZK proofs or verifiable mix-nets).
+5. **Offline Biometric Weights**: In environments without internet access to download InsightFace/ArcFace `.onnx` weights, the biometric engine runs its OpenCV/NumPy multi-scale feature descriptor and PAD pipeline; production research benchmarks must load validated ArcFace ONNX weights and evaluate on real human/spoof datasets.

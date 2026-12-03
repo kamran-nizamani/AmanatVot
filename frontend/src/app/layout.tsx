@@ -1,16 +1,18 @@
-import type { Metadata } from "next";
 import "./globals.css";
+import { Navbar } from "@/components/Navbar";
 
-export const metadata: Metadata = {
-  title: "AmanatVote — Trust in Identity. Privacy in Every Vote.",
-  description:
-    "A research prototype exploring biometric-gated eligibility, anonymous voting credentials and independently auditable election records.",
+export const metadata = {
+  title: "AmanatVote — Privacy-Preserving Auditable E-Voting Research Platform",
+  description: "Biometric-gated, blind-credential, timing-aware, Merkle-auditable campus voting prototype.",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <Navbar />
+        <main className="mx-auto max-w-6xl px-6 py-8">{children}</main>
+      </body>
     </html>
   );
 }

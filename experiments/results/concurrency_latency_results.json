@@ -1,0 +1,21 @@
+{
+  "experiment": "concurrency_and_latency_benchmark",
+  "data_source": "live_fastapi_local_benchmark",
+  "ballots_submitted": 29,
+  "token_verify_latency_ms": {
+    "p50": 0.245,
+    "p95": 0.267,
+    "mean": 0.249
+  },
+  "ballot_submit_latency_ms": {
+    "p50": 5.311,
+    "p95": 6.763,
+    "mean": 5.5
+  },
+  "concurrent_duplicate_attack": {
+    "parallel_threads": 10,
+    "accepted_votes": 1,
+    "rejected_duplicates": 9,
+    "duplicate_acceptance_rate": 0.0
+  }
+}

@@ -1,0 +1,24 @@
+"""Unified local/test ASGI gateway mounting all 5 independent AmanatVote microservices."""
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from audit_service.app import router as audit_router
+from ballot_service.app import router as ballot_router
+from credential_service.app import router as credential_router
+from identity_service.app import router as identity_router
+from tally_service.app import router as tally_router
+
+app = FastAPI(title="AmanatVote Platform Gateway", version="1.0.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000", "https://amanatvote.vercel.app"],
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
+    allow_headers=["*"],
+)
+
+app.include_router(identity_router)
+app.include_router(credential_router)
+app.include_router(ballot_router)
+app.include_router(tally_router)
+app.include_router(audit_router)

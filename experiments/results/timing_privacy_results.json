@@ -1,0 +1,27 @@
+{
+  "experiment": "timing_correlation_privacy_leakage",
+  "data_source": "simulated_campus_traffic",
+  "n_voters_per_trial": 200,
+  "trials": 20,
+  "mean_inter_arrival_sec": 8.0,
+  "system_A_baseline_face_login_linkage": 1.0,
+  "system_B_blind_unbatched_linkage": 0.5227,
+  "system_C_blind_batched": {
+    "batch_size_5": {
+      "mean_linkage_rate": 0.1908,
+      "theoretical_1_over_B": 0.2,
+      "anonymity_set_size": 5
+    },
+    "batch_size_10": {
+      "mean_linkage_rate": 0.1048,
+      "theoretical_1_over_B": 0.1,
+      "anonymity_set_size": 10
+    },
+    "batch_size_20": {
+      "mean_linkage_rate": 0.0457,
+      "theoretical_1_over_B": 0.05,
+      "anonymity_set_size": 20
+    }
+  },
+  "limitations": "Assumes non-colluding services and no global IP-level traffic observer."
+}

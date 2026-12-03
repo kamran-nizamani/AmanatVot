@@ -1,0 +1,84 @@
+{
+  "biometric_pad_results": {
+    "experiment": "biometric_and_pad_evaluation",
+    "data_source": "synthetic_procedural",
+    "embedding_backend": "opencv_hog_dct_offline",
+    "identities": 25,
+    "genuine_pairs": 25,
+    "impostor_pairs": 300,
+    "mean_genuine_similarity": 0.9868,
+    "mean_impostor_similarity": 0.8381,
+    "calibrated_threshold": 0.95,
+    "FAR_at_calibrated_threshold": 0.05,
+    "FRR_at_calibrated_threshold": 0.0,
+    "EER": 0.025,
+    "BPCER": 0.0,
+    "APCER_by_attack": {
+      "printed_photo": 0.0,
+      "screen_replay": 0.0
+    },
+    "APCER_worst_case": 0.0,
+    "disclaimer": "Measured on synthetic procedural faces/spoofs offline; replace with LFW/CelebA-Spoof + ArcFace ONNX for thesis publication."
+  },
+  "timing_privacy_results": {
+    "experiment": "timing_correlation_privacy_leakage",
+    "data_source": "simulated_campus_traffic",
+    "n_voters_per_trial": 200,
+    "trials": 20,
+    "mean_inter_arrival_sec": 8.0,
+    "system_A_baseline_face_login_linkage": 1.0,
+    "system_B_blind_unbatched_linkage": 0.5227,
+    "system_C_blind_batched": {
+      "batch_size_5": {
+        "mean_linkage_rate": 0.1908,
+        "theoretical_1_over_B": 0.2,
+        "anonymity_set_size": 5
+      },
+      "batch_size_10": {
+        "mean_linkage_rate": 0.1048,
+        "theoretical_1_over_B": 0.1,
+        "anonymity_set_size": 10
+      },
+      "batch_size_20": {
+        "mean_linkage_rate": 0.0457,
+        "theoretical_1_over_B": 0.05,
+        "anonymity_set_size": 20
+      }
+    },
+    "limitations": "Assumes non-colluding services and no global IP-level traffic observer."
+  },
+  "concurrency_latency_results": {
+    "experiment": "concurrency_and_latency_benchmark",
+    "data_source": "live_fastapi_local_benchmark",
+    "ballots_submitted": 29,
+    "token_verify_latency_ms": {
+      "p50": 0.245,
+      "p95": 0.267,
+      "mean": 0.249
+    },
+    "ballot_submit_latency_ms": {
+      "p50": 5.311,
+      "p95": 6.763,
+      "mean": 5.5
+    },
+    "concurrent_duplicate_attack": {
+      "parallel_threads": 10,
+      "accepted_votes": 1,
+      "rejected_duplicates": 9,
+      "duplicate_acceptance_rate": 0.0
+    }
+  },
+  "merkle_tamper_results": {
+    "experiment": "merkle_tamper_detection",
+    "data_source": "live_audit_bundle_tamper_injection",
+    "clean_bundle_verified": true,
+    "modification_detection_rate": 1.0,
+    "deletion_detection_rate": 1.0,
+    "reordering_detection_rate": 1.0,
+    "trials": {
+      "modification": 25,
+      "deletion": 25,
+      "reordering": 27
+    }
+  }
+}
