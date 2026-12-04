@@ -1,4 +1,6 @@
 """Unified local/test ASGI gateway mounting all 5 independent AmanatVote microservices."""
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -11,7 +13,7 @@ from tally_service.app import router as tally_router
 app = FastAPI(title="AmanatVote Platform Gateway", version="1.0.0")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "https://amanatvote.vercel.app"],
+    allow_origins=[o.strip() for o in os.environ.get("CORS_ORIGINS", "http://localhost:3000").split(",") if o.strip()],
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["*"],

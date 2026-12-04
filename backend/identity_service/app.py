@@ -140,7 +140,7 @@ def verify_face(req: FacePayload, claims=Depends(require_user)):
         voter = conn.execute("SELECT * FROM voters WHERE id = ?", (voter_id,)).fetchone()
         if not voter:
             raise HTTPException(status_code=404, detail="Voter not found")
-        if voter["locked_until"] and voter["locked_until"] > now:
+        if voter["locked_until"] and voter["locked_until"] > now_dt:
             raise HTTPException(status_code=429, detail="Too many failed biometric attempts. Use accessible manual review fallback.")
         tmpl = conn.execute("SELECT * FROM face_templates WHERE voter_id = ?", (voter_id,)).fetchone()
         if not tmpl:
@@ -218,6 +218,49 @@ def approve_fallback(req: FallbackApproveRequest, claims=Depends(require_user)):
             (str(uuid.uuid4()), req.voter_id, now),
         )
     return {"status": "fallback_approved", "voter_id": req.voter_id}
+
+
+@router.get("/me")
+def me(claims=Depends(require_user)):
+    """Current user's own verification status (no biometric data is returned)."""
+    voter_id = claims.get("voter_id")
+    if not voter_id:
+        return {"role": claims.get("role"), "voter_id": None}
+    db = get_db()
+    with db.connect("identity") as conn:
+        v = conn.execute(
+            """SELECT id, full_name, enrollment_status, biometric_verified_at, fallback_approved,
+                      fallback_reason, failed_attempts, locked_until FROM voters WHERE id = ?""",
+            (voter_id,),
+        ).fetchone()
+    if not v:
+        raise HTTPException(status_code=404, detail="Voter profile not found")
+    return {
+        "role": claims.get("role"),
+        "voter_id": v["id"],
+        "full_name": v["full_name"],
+        "enrollment_status": v["enrollment_status"],
+        "biometric_verified": v["biometric_verified_at"] is not None,
+        "fallback_requested": bool(v["fallback_reason"]) and not v["fallback_approved"],
+        "fallback_approved": v["fallback_approved"],
+        "failed_attempts": v["failed_attempts"],
+        "locked_until": v["locked_until"],
+    }
+
+
+@router.get("/voters")
+def list_voters(claims=Depends(require_user)):
+    """Admin roster used to grant election eligibility. Contains no biometric or ballot data."""
+    require_role(claims, ("admin",))
+    db = get_db()
+    with db.connect("identity") as conn:
+        rows = conn.execute(
+            """SELECT id, student_or_voter_code, full_name, enrollment_status,
+                      (biometric_verified_at IS NOT NULL) AS biometric_verified,
+                      fallback_approved, (fallback_reason IS NOT NULL AND NOT fallback_approved) AS fallback_requested
+               FROM voters ORDER BY created_at DESC"""
+        ).fetchall()
+    return {"voters": [dict(r) for r in rows]}
 
 
 @router.get("/stats")

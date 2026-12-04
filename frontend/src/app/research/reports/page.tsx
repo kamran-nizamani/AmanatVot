@@ -1,70 +1,40 @@
 "use client";
-import { useEffect, useState } from "react";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
+import bio from "@/data/results/biometric_pad_results.json";
+import priv from "@/data/results/timing_privacy_results.json";
+import conc from "@/data/results/concurrency_latency_results.json";
+import mer from "@/data/results/merkle_tamper_results.json";
+import Link from "next/link";
 import { Card } from "@/components/ui/card";
+import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/Bits";
 
-export default function ResearchReportsPage() {
-  const [data, setData] = useState<any>(null);
-  useEffect(() => {
-    fetch("/data/combined_summary.json").then((r) => r.json()).then(setData).catch(() => {});
-  }, []);
-
-  if (!data) return <p className="text-slate-400">Loading measured experimental benchmark results...</p>;
-
-  const tp = data.timing_privacy_results;
-  const privacyChart = [
-    { system: "A: Face Login", linkage: +(tp.system_A_baseline_face_login_linkage * 100).toFixed(2) },
-    { system: "B: Blind Unbatched", linkage: +(tp.system_B_blind_unbatched_linkage * 100).toFixed(2) },
-    { system: "C: Batched (B=5)", linkage: +(tp.system_C_blind_batched.batch_size_5.mean_linkage_rate * 100).toFixed(2) },
-    { system: "C: Batched (B=10)", linkage: +(tp.system_C_blind_batched.batch_size_10.mean_linkage_rate * 100).toFixed(2) },
-    { system: "C: Batched (B=20)", linkage: +(tp.system_C_blind_batched.batch_size_20.mean_linkage_rate * 100).toFixed(2) },
-  ];
-
-  const bio = data.biometric_pad_results;
-  const conc = data.concurrency_latency_results;
-  const tamper = data.merkle_tamper_results;
-
+const reports = [
+  { name: "Biometric and PAD", href: "/research/biometrics", data: bio, file: "biometric_pad_results.json" },
+  { name: "Timing-correlation privacy", href: "/research/privacy", data: priv, file: "timing_privacy_results.json" },
+  { name: "Concurrency and latency", href: "/research/concurrency", data: conc, file: "concurrency_latency_results.json" },
+  { name: "Merkle tamper detection", href: "/research/concurrency", data: mer, file: "merkle_tamper_results.json" },
+];
+function save(name: string, data: unknown) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  const a = document.createElement("a"); a.href = url; a.download = name; a.click(); URL.revokeObjectURL(url);
+}
+export default function Page() {
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-white">Reproducible Experimental Reports</h1>
-      <p className="text-sm text-amber-300">All figures below are loaded directly from measured runs in <code>experiments/results/combined_summary.json</code>. Synthetic/procedural datasets are explicitly labeled.</p>
-      <Card title="Timing-Correlation Linkage Attack Success (%) — Lower Is Better">
-        <div className="h-72 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={privacyChart}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-              <XAxis dataKey="system" stroke="#94a3b8" fontSize={12} />
-              <YAxis stroke="#94a3b8" unit="%" />
-              <Tooltip contentStyle={{ backgroundColor: "#0f172a", borderColor: "#334155" }} />
-              <Bar dataKey="linkage" fill="#10b981" radius={[6, 6, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      </Card>
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card title="Biometric & PAD (Synthetic)">
-          <ul className="space-y-1 text-sm text-slate-300">
-            <li>EER: <strong>{(bio.EER * 100).toFixed(2)}%</strong></li>
-            <li>BPCER: <strong>{(bio.BPCER * 100).toFixed(2)}%</strong></li>
-            <li>APCER (Worst-case): <strong>{(bio.APCER_worst_case * 100).toFixed(2)}%</strong></li>
-            <li>Backend: <code>{bio.embedding_backend}</code></li>
-          </ul>
-        </Card>
-        <Card title="Concurrency & Latency (Live FastAPI)">
-          <ul className="space-y-1 text-sm text-slate-300">
-            <li>Token Verify P50 / P95: <strong>{conc.token_verify_latency_ms.p50} / {conc.token_verify_latency_ms.p95} ms</strong></li>
-            <li>Ballot Submit P50 / P95: <strong>{conc.ballot_submit_latency_ms.p50} / {conc.ballot_submit_latency_ms.p95} ms</strong></li>
-            <li>Concurrent Duplicate Accepted: <strong>{conc.concurrent_duplicate_attack.duplicate_acceptance_rate * 100}%</strong></li>
-          </ul>
-        </Card>
-        <Card title="Merkle Tamper Detection">
-          <ul className="space-y-1 text-sm text-slate-300">
-            <li>Modification Detection: <strong>{tamper.modification_detection_rate * 100}%</strong></li>
-            <li>Deletion Detection: <strong>{tamper.deletion_detection_rate * 100}%</strong></li>
-            <li>Reordering Detection: <strong>{tamper.reordering_detection_rate * 100}%</strong></li>
-          </ul>
-        </Card>
+    <>
+      <PageHeader title="Experimental reports" subtitle="Every figure on the research pages comes from these files, produced by the scripts under experiments/. Re-run with python experiments/run_all.py." />
+      <div className="space-y-4">
+        {reports.map((r) => (
+          <Card key={r.file}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div><h3 className="font-semibold text-white">{r.name}</h3><p className="text-xs text-slate-400">{r.file}</p></div>
+              <div className="flex items-center gap-3"><Badge tone={/synthetic|simulated/.test(r.data.data_source) ? "warn" : "info"}>{r.data.data_source}</Badge><Link href={r.href} className="text-sm text-emerald-400 hover:underline">View</Link><Button variant="secondary" className="px-3 py-1" onClick={() => save(r.file, r.data)}>JSON</Button></div>
+            </div>
+          </Card>
+        ))}
+        <Alert tone="warn" title="Not yet done">Evaluation on a real face/spoof dataset with validated ArcFace weights, user-experience scores, and benchmarks on the deployed Neon database.</Alert>
       </div>
-    </div>
+    </>
   );
 }

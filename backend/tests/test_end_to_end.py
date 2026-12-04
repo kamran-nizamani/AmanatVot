@@ -285,3 +285,41 @@ class TestConcurrentBatching(unittest.TestCase):
         self.assertEqual(int(counted), self.N_VOTERS)
         self.assertEqual(len(leaves), self.N_VOTERS)
         self.assertEqual(set(leaves), ballots)
+
+
+class TestLockoutAndStatus(unittest.TestCase):
+    def setUp(self):
+        if not os.environ.get("DATABASE_URL"):
+            self.skipTest("DATABASE_URL (PostgreSQL) not set")
+        reset_db_singleton()
+        self.c = TestClient(app)
+
+    def _login(self, email, role, code):
+        r = self.c.post("/api/v1/identity/register", json={"email": email, "password": "StrongPassword!2026", "full_name": code, "student_or_voter_code": code, "role": role}).json()
+        tok = self.c.post("/api/v1/identity/login", json={"email": email, "password": "StrongPassword!2026"}).json()["access_token"]
+        return r, {"Authorization": f"Bearer {tok}"}
+
+    def test_lockout_after_repeated_failures_then_fallback_unlocks(self):
+        _, ah = self._login("a@x.edu", "admin", "A")
+        reg, vh = self._login("v@x.edu", "voter", "V")
+        f1, f2 = make_synthetic_live_face(7), make_synthetic_live_face(7, shift_px=2)
+        self.assertEqual(self.c.post("/api/v1/identity/enroll-face", headers=vh, json={"image_b64": f1, "second_frame_b64": f2}).status_code, 200)
+        spoof = make_screen_replay_spoof(7)
+        codes = [self.c.post("/api/v1/identity/verify-face", headers=vh, json={"image_b64": spoof, "second_frame_b64": spoof}).status_code for _ in range(6)]
+        self.assertEqual(codes, [403] * 5 + [429])
+        me = self.c.get("/api/v1/identity/me", headers=vh).json()
+        self.assertFalse(me["biometric_verified"])
+        self.assertIsNotNone(me["locked_until"])
+        # accessible fallback clears the lock
+        self.c.post("/api/v1/identity/fallback/request", headers=vh, json={"reason": "camera unavailable"})
+        self.assertTrue(self.c.get("/api/v1/identity/me", headers=vh).json()["fallback_requested"])
+        roster = self.c.get("/api/v1/identity/voters", headers=ah).json()["voters"]
+        self.assertTrue(roster[0]["fallback_requested"])
+        self.c.post("/api/v1/identity/fallback/approve", headers=ah, json={"voter_id": reg["voter_id"]})
+        me = self.c.get("/api/v1/identity/me", headers=vh).json()
+        self.assertTrue(me["fallback_approved"])
+        self.assertIsNone(me["locked_until"])
+
+    def test_voter_roster_is_admin_only(self):
+        _, vh = self._login("v2@x.edu", "voter", "V2")
+        self.assertEqual(self.c.get("/api/v1/identity/voters", headers=vh).status_code, 403)

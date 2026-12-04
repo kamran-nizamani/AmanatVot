@@ -31,5 +31,18 @@ python3 ../experiments/run_all.py
 python3 ../auditor/verify_election.py --bundle ../experiments/results/sample_audit_bundle.json
 ```
 
+## Frontend (Next.js)
+```bash
+# API gateway for local development (all five services on one port)
+cd backend && DATABASE_URL=... CORS_ORIGINS=http://localhost:3000 uvicorn gateway:app --port 8000
+
+cd frontend && npm install
+NEXT_PUBLIC_API_BASE=http://localhost:8000 npm run dev      # http://localhost:3000
+npm run typecheck && npm run build
+```
+Voter, admin, auditor and research pages call the real API. The voter's blind-credential generation and the auditor's Merkle/Ed25519 verification run in the browser. Research pages render `experiments/results/*.json` (copied in by `npm run sync:results`), each labelled with its data source.
+
+Admin and auditor accounts are currently created by calling the register endpoint with the desired role (the UI only registers voters). **This is a known hole:** the endpoint lets anyone self-register as admin, and must be locked down before any shared deployment.
+
 ## Documentation
 See `docs/` for `RESEARCH_GAP.md`, `RELATED_WORK.md`, `ARCHITECTURE.md`, `THREAT_MODEL.md`, `DATABASE.md`, `API_DOCUMENTATION.md`, `EXPERIMENTAL_METHODOLOGY.md`, `SECURITY.md`, and `LIMITATIONS.md`.
