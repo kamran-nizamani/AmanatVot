@@ -15,8 +15,16 @@ except ImportError:
     ort = None
 
 
+_CASCADE_PATH = os.path.join(os.path.dirname(__file__), "models", "haarcascade_frontalface_default.xml")
+_CASCADE = None
+MIN_FACE_PX = 60          # smallest accepted face width/height in the captured frame
+FACE_MARGIN = 0.20        # context kept around the detected face box
+
+
 @dataclass
 class BiometricAssessment:
+    face_count: int
+    face_ok: bool
     quality_score: float
     quality_passed: bool
     pad_score: float
@@ -25,6 +33,36 @@ class BiometricAssessment:
     embedding: np.ndarray
     embedding_backend: str
     metrics: dict
+
+
+def _get_cascade():
+    global _CASCADE
+    if _CASCADE is None:
+        c = cv2.CascadeClassifier(_CASCADE_PATH)
+        if c.empty():
+            raise RuntimeError(f"Face detector model missing or unreadable: {_CASCADE_PATH}")
+        _CASCADE = c
+    return _CASCADE
+
+
+def detect_faces(img: np.ndarray) -> List[Tuple[int, int, int, int]]:
+    """Frontal-face boxes (x, y, w, h) found by an OpenCV Haar cascade.
+
+    This is a classical detector: it rejects non-face images (blank frames, test patterns,
+    noise) but is not robust to pose/lighting and is not a liveness or identity check.
+    """
+    gray = cv2.equalizeHist(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY))
+    min_px = max(MIN_FACE_PX, int(min(gray.shape) * 0.15))
+    boxes = _get_cascade().detectMultiScale(gray, scaleFactor=1.1, minNeighbors=6, minSize=(min_px, min_px))
+    return [tuple(int(v) for v in b) for b in boxes]
+
+
+def crop_face(img: np.ndarray, box: Tuple[int, int, int, int]) -> np.ndarray:
+    x, y, w, h = box
+    mx, my = int(w * FACE_MARGIN), int(h * FACE_MARGIN)
+    x0, y0 = max(0, x - mx), max(0, y - my)
+    x1, y1 = min(img.shape[1], x + w + mx), min(img.shape[0], y + h + my)
+    return img[y0:y1, x0:x1]
 
 
 def decode_image_b64(img_b64: str) -> np.ndarray:
@@ -181,17 +219,36 @@ def cosine_similarity(emb1: np.ndarray, emb2: np.ndarray) -> float:
     return float(np.dot(emb1, emb2) / denom)
 
 
-def assess_biometric(img: np.ndarray, second_frame: Optional[np.ndarray] = None, pad_threshold: float = 0.55) -> BiometricAssessment:
-    q_score, q_pass, q_metrics = analyze_quality(img)
-    p_score, p_pass, p_flags, p_metrics = analyze_pad(img, second_frame=second_frame, pad_threshold=pad_threshold)
-    emb, backend = extract_embedding(img)
+def _empty_assessment(face_count: int, note: str) -> BiometricAssessment:
     return BiometricAssessment(
-        quality_score=q_score,
-        quality_passed=q_pass,
-        pad_score=p_score,
-        pad_passed=p_pass,
-        pad_flags=p_flags,
-        embedding=emb,
-        embedding_backend=backend,
-        metrics={**q_metrics, **p_metrics},
+        face_count=face_count, face_ok=False, quality_score=0.0, quality_passed=False, pad_score=0.0,
+        pad_passed=False, pad_flags=[note], embedding=np.zeros(1, dtype=np.float32),
+        embedding_backend="none", metrics={"face_count": face_count},
+    )
+
+
+def assess_biometric(img: np.ndarray, second_frame: Optional[np.ndarray] = None, pad_threshold: float = 0.55) -> BiometricAssessment:
+    """Detect exactly one face in each frame, then run quality, PAD and embedding on the face crop.
+
+    Frames without exactly one detected face are rejected before any other analysis, so a blank
+    frame, test pattern or multi-person scene can never be enrolled, matched or accepted.
+    """
+    boxes = detect_faces(img)
+    if len(boxes) != 1:
+        return _empty_assessment(len(boxes), "no_face_detected" if not boxes else "multiple_faces")
+    face = crop_face(img, boxes[0])
+    face2 = None
+    if second_frame is not None:
+        boxes2 = detect_faces(second_frame)
+        if len(boxes2) != 1:
+            return _empty_assessment(len(boxes2), "no_face_in_second_frame" if not boxes2 else "multiple_faces")
+        face2 = crop_face(second_frame, boxes2[0])
+
+    q_score, q_pass, q_metrics = analyze_quality(face)
+    p_score, p_pass, p_flags, p_metrics = analyze_pad(face, second_frame=face2, pad_threshold=pad_threshold)
+    emb, backend = extract_embedding(face)
+    return BiometricAssessment(
+        face_count=1, face_ok=True, quality_score=q_score, quality_passed=q_pass, pad_score=p_score,
+        pad_passed=p_pass, pad_flags=p_flags, embedding=emb, embedding_backend=backend,
+        metrics={**q_metrics, **p_metrics, "face_count": 1},
     )

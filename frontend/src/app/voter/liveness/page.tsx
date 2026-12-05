@@ -14,12 +14,11 @@ function Body({ token }: { token: string }) {
   async function verify(a: string, b: string) {
     setBusy(true); setMsg(null);
     try {
-      const r = await api.verifyFace(token, a, b);
-      setMsg({ tone: "success", text: `Verified. Match ${r.similarity_score}, liveness ${r.pad_score}, quality ${r.quality_score}.` });
+      await api.verifyFace(token, a, b);
+      setMsg({ tone: "success", text: "Verified. You can now get an anonymous credential for an open election." });
     } catch (e) {
-      const d = e instanceof ApiError ? (e.detail as { decision?: string; pad_flags?: string[] } | string) : null;
       if (e instanceof ApiError && e.status === 429) setMsg({ tone: "error", text: "Too many failed attempts. Please use the manual-review fallback." });
-      else if (d && typeof d === "object") setMsg({ tone: "error", text: `Not accepted: ${d.decision?.replace("rejected_", "") ?? "rejected"}${d.pad_flags?.length ? ` (${d.pad_flags.join(", ")})` : ""}. You can retry or use the fallback.` });
+      else if (e instanceof ApiError && e.status === 403) setMsg({ tone: "error", text: "Verification was not successful. For security the reason is not shown. Make sure only you are in frame in good light, then retry, or use the manual-review fallback." });
       else setMsg({ tone: "error", text: (e as Error).message });
     } finally { setBusy(false); }
   }

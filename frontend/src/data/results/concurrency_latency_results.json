@@ -4,13 +4,13 @@
   "ballots_submitted": 29,
   "token_verify_latency_ms": {
     "p50": 0.184,
-    "p95": 0.222,
-    "mean": 0.191
+    "p95": 0.204,
+    "mean": 0.189
   },
   "ballot_submit_latency_ms": {
-    "p50": 4.782,
-    "p95": 8.386,
-    "mean": 5.381
+    "p50": 4.707,
+    "p95": 7.804,
+    "mean": 5.102
   },
   "concurrent_duplicate_attack": {
     "parallel_threads": 10,

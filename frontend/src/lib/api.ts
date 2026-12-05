@@ -77,9 +77,9 @@ export const api = {
     post<{ user_id: string; voter_id: string | null }>("/api/v1/identity/register", { ...b, role: "voter" }),
   me: (t: string) => get<Me>("/api/v1/identity/me", t),
   enrollFace: (t: string, image_b64: string, second_frame_b64: string) =>
-    post<{ status: string; quality_score: number; pad_score: number; embedding_backend: string }>("/api/v1/identity/enroll-face", { image_b64, second_frame_b64 }, t),
+    post<{ status: string; embedding_backend: string }>("/api/v1/identity/enroll-face", { image_b64, second_frame_b64 }, t),
   verifyFace: (t: string, image_b64: string, second_frame_b64: string) =>
-    post<{ decision: string; similarity_score: number; pad_score: number; quality_score: number }>("/api/v1/identity/verify-face", { image_b64, second_frame_b64 }, t),
+    post<{ decision: "accepted" }>("/api/v1/identity/verify-face", { image_b64, second_frame_b64 }, t),
   requestFallback: (t: string, reason: string) => post("/api/v1/identity/fallback/request", { reason }, t),
   approveFallback: (t: string, voter_id: string, reason?: string) => post("/api/v1/identity/fallback/approve", { voter_id, ...(reason ? { reason } : {}) }, t),
   voters: (t: string) => get<{ voters: VoterRow[] }>("/api/v1/identity/voters", t),

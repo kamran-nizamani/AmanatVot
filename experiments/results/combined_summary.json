@@ -2,22 +2,38 @@
   "biometric_pad_results": {
     "experiment": "biometric_and_pad_evaluation",
     "data_source": "synthetic_procedural",
+    "face_detector": "opencv_haar_frontalface_default",
     "embedding_backend": "opencv_hog_dct_offline",
     "identities": 25,
-    "genuine_pairs": 25,
-    "impostor_pairs": 300,
-    "mean_genuine_similarity": 0.9868,
-    "mean_impostor_similarity": 0.8381,
-    "calibrated_threshold": 0.95,
-    "FAR_at_calibrated_threshold": 0.05,
-    "FRR_at_calibrated_threshold": 0.0,
-    "EER": 0.025,
+    "genuine_pairs": 20,
+    "impostor_pairs": 190,
+    "mean_genuine_similarity": 0.9877,
+    "mean_impostor_similarity": 0.9043,
+    "calibrated_threshold": 0.98,
+    "FAR_at_calibrated_threshold": 0.0316,
+    "FRR_at_calibrated_threshold": 0.05,
+    "EER": 0.0408,
+    "bona_fide_face_detection_failure_rate": 0.16,
     "BPCER": 0.0,
     "APCER_by_attack": {
       "printed_photo": 0.0,
       "screen_replay": 0.0
     },
     "APCER_worst_case": 0.0,
+    "attack_rejected_by_face_detector": {
+      "printed_photo": 0.16,
+      "screen_replay": 0.24
+    },
+    "attack_accepted_end_to_end": {
+      "printed_photo": 0.0,
+      "screen_replay": 0.0
+    },
+    "samples": {
+      "bona_fide": 50,
+      "bona_fide_reaching_pad": 42,
+      "printed_photo_reaching_pad": 21,
+      "screen_replay_reaching_pad": 19
+    },
     "disclaimer": "Measured on synthetic procedural faces/spoofs offline; replace with LFW/CelebA-Spoof + ArcFace ONNX for thesis publication."
   },
   "timing_privacy_results": {
@@ -53,13 +69,13 @@
     "ballots_submitted": 29,
     "token_verify_latency_ms": {
       "p50": 0.184,
-      "p95": 0.222,
-      "mean": 0.191
+      "p95": 0.204,
+      "mean": 0.189
     },
     "ballot_submit_latency_ms": {
-      "p50": 4.782,
-      "p95": 8.386,
-      "mean": 5.381
+      "p50": 4.707,
+      "p95": 7.804,
+      "mean": 5.102
     },
     "concurrent_duplicate_attack": {
       "parallel_threads": 10,

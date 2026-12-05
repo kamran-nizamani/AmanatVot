@@ -42,7 +42,12 @@ npm run typecheck && npm run build
 ```
 Voter, admin, auditor and research pages call the real API. The voter's blind-credential generation and the auditor's Merkle/Ed25519 verification run in the browser. Research pages render `experiments/results/*.json` (copied in by `npm run sync:results`), each labelled with its data source.
 
-Admin and auditor accounts are currently created by calling the register endpoint with the desired role (the UI only registers voters). **This is a known hole:** the endpoint lets anyone self-register as admin, and must be locked down before any shared deployment.
+### Creating admin / auditor accounts
+Public registration creates **voter accounts only**; asking for another role returns 403. Create the first admin from the server:
+```bash
+cd backend && DATABASE_URL=... python scripts/create_account.py --email admin@campus.edu --role admin   # prompts for the password
+```
+An existing admin can then create further admin/auditor/researcher accounts with `POST /api/v1/identity/users`; each creation is written to the audit log. Passwords must be at least 12 characters.
 
 ## Documentation
 See `docs/` for `RESEARCH_GAP.md`, `RELATED_WORK.md`, `ARCHITECTURE.md`, `THREAT_MODEL.md`, `DATABASE.md`, `API_DOCUMENTATION.md`, `EXPERIMENTAL_METHODOLOGY.md`, `SECURITY.md`, and `LIMITATIONS.md`.

@@ -18,7 +18,8 @@ from fastapi.testclient import TestClient
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend"))
 from gateway import app
 from shared import crypto
-from shared.deps import reset_db_singleton
+from shared.accounts import create_account
+from shared.deps import get_db, reset_db_singleton
 
 
 def run_benchmark(n_ballots: int = 30, race_threads: int = 10) -> dict:
@@ -27,9 +28,7 @@ def run_benchmark(n_ballots: int = 30, race_threads: int = 10) -> dict:
         client = TestClient(app)
 
         # Admin setup
-        client.post("/api/v1/identity/register", json={
-            "email": "bench_admin@campus.edu", "password": "BenchPassword!1", "full_name": "Bench Admin", "student_or_voter_code": "BA-1", "role": "admin"
-        })
+        create_account(get_db(), email="bench_admin@campus.edu", password="BenchPassword!1", role="admin", full_name="Bench Admin")
         atok = client.post("/api/v1/identity/login", json={"email": "bench_admin@campus.edu", "password": "BenchPassword!1"}).json()["access_token"]
         ah = {"Authorization": f"Bearer {atok}"}
 

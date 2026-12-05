@@ -72,77 +72,82 @@ def gen_identity_face(identity_id: int, variation: int, mode: str = "bona_fide")
 
 
 def run_eval() -> dict:
+    """Detector, PAD and end-to-end outcomes are reported separately so a frame rejected by the
+    face detector is never miscounted as a PAD success."""
     n_identities = 25
     enrolled = {}
-    bona_fide_pad_scores = []
-    attack_pad_scores = {"printed_photo": [], "screen_replay": []}
-    genuine_sims = []
-    impostor_sims = []
+    bona_fide = []                                    # (face_ok, pad_passed, end_to_end_pass)
+    attacks = {"printed_photo": [], "screen_replay": []}
+    genuine_sims, impostor_sims = [], []
+
+    def outcome(a):
+        return (a.face_ok, a.face_ok and a.pad_passed, a.face_ok and a.quality_passed and a.pad_passed)
 
     for i in range(n_identities):
         f1, f2 = gen_identity_face(i, variation=0, mode="bona_fide")
         a = biometrics.assess_biometric(f1, f2)
-        enrolled[i] = a.embedding
-        bona_fide_pad_scores.append((a.pad_score, a.pad_passed))
+        bona_fide.append(outcome(a))
+        if a.face_ok:
+            enrolled[i] = a.embedding
 
-        # Genuine probe
         g1, g2 = gen_identity_face(i, variation=1, mode="bona_fide")
         ga = biometrics.assess_biometric(g1, g2)
-        bona_fide_pad_scores.append((ga.pad_score, ga.pad_passed))
-        genuine_sims.append(biometrics.cosine_similarity(enrolled[i], ga.embedding))
+        bona_fide.append(outcome(ga))
+        if a.face_ok and ga.face_ok:
+            genuine_sims.append(biometrics.cosine_similarity(enrolled[i], ga.embedding))
 
-        # Spoof probes
-        for attack in ("printed_photo", "screen_replay"):
+        for attack in attacks:
             s1, s2 = gen_identity_face(i, variation=2, mode=attack)
-            sa = biometrics.assess_biometric(s1, s2)
-            attack_pad_scores[attack].append((sa.pad_score, sa.pad_passed))
+            attacks[attack].append(outcome(biometrics.assess_biometric(s1, s2)))
 
-    # Impostor pairs
-    for i in range(n_identities):
-        for j in range(i + 1, n_identities):
+    ids = sorted(enrolled)
+    for x, i in enumerate(ids):
+        for j in ids[x + 1:]:
             impostor_sims.append(biometrics.cosine_similarity(enrolled[i], enrolled[j]))
 
-    # Sweep similarity threshold to compute FAR, FRR, EER
     thresholds = np.linspace(0.50, 0.99, 50)
-    best_eer = 1.0
-    eer_thresh = 0.78
-    best_far = 0.0
-    best_frr = 0.0
+    best = None
     for th in thresholds:
-        far = float(np.mean([s >= th for s in impostor_sims]))
-        frr = float(np.mean([s < th for s in genuine_sims]))
-        if abs(far - frr) < abs(best_far - best_frr) or best_eer == 1.0:
-            eer = 0.5 * (far + frr)
-            if eer <= best_eer:
-                best_eer = eer
-                eer_thresh = float(th)
-                best_far = far
-                best_frr = frr
+        far = float(np.mean([v >= th for v in impostor_sims]))
+        frr = float(np.mean([v < th for v in genuine_sims]))
+        gap = abs(far - frr)
+        if best is None or gap < best[0] or (gap == best[0] and th > best[1]):
+            best = (gap, float(th), far, frr)
+    _, eer_thresh, best_far, best_frr = best
 
-    # PAD metrics (ISO/IEC 30107-3)
-    bpcer = float(np.mean([not passed for _, passed in bona_fide_pad_scores]))
-    apcer_by_type = {
-        k: round(float(np.mean([passed for _, passed in v])), 4)
-        for k, v in attack_pad_scores.items()
-    }
-    apcer_overall = round(max(apcer_by_type.values()), 4)
+    # ISO/IEC 30107-3: PAD error rates are measured on samples that reached the PAD subsystem.
+    bf_detected = [r for r in bona_fide if r[0]]
+    bpcer = float(np.mean([not r[1] for r in bf_detected])) if bf_detected else None
+    apcer, attack_detector_rejected, attack_end_to_end = {}, {}, {}
+    for k, rows in attacks.items():
+        reached = [r for r in rows if r[0]]
+        apcer[k] = round(float(np.mean([r[1] for r in reached])), 4) if reached else None
+        attack_detector_rejected[k] = round(1 - len(reached) / len(rows), 4)
+        attack_end_to_end[k] = round(float(np.mean([r[2] for r in rows])), 4)
+    measured = [v for v in apcer.values() if v is not None]
 
     return {
         "experiment": "biometric_and_pad_evaluation",
         "data_source": "synthetic_procedural",
+        "face_detector": "opencv_haar_frontalface_default",
         "embedding_backend": "opencv_hog_dct_offline",
         "identities": n_identities,
         "genuine_pairs": len(genuine_sims),
         "impostor_pairs": len(impostor_sims),
-        "mean_genuine_similarity": round(float(np.mean(genuine_sims)), 4),
-        "mean_impostor_similarity": round(float(np.mean(impostor_sims)), 4),
+        "mean_genuine_similarity": round(float(np.mean(genuine_sims)), 4) if genuine_sims else None,
+        "mean_impostor_similarity": round(float(np.mean(impostor_sims)), 4) if impostor_sims else None,
         "calibrated_threshold": round(eer_thresh, 4),
         "FAR_at_calibrated_threshold": round(best_far, 4),
         "FRR_at_calibrated_threshold": round(best_frr, 4),
-        "EER": round(best_eer, 4),
-        "BPCER": round(bpcer, 4),
-        "APCER_by_attack": apcer_by_type,
-        "APCER_worst_case": apcer_overall,
+        "EER": round(0.5 * (best_far + best_frr), 4),
+        "bona_fide_face_detection_failure_rate": round(1 - len(bf_detected) / len(bona_fide), 4),
+        "BPCER": round(bpcer, 4) if bpcer is not None else None,
+        "APCER_by_attack": apcer,
+        "APCER_worst_case": round(max(measured), 4) if measured else None,
+        "attack_rejected_by_face_detector": attack_detector_rejected,
+        "attack_accepted_end_to_end": attack_end_to_end,
+        "samples": {"bona_fide": len(bona_fide), "bona_fide_reaching_pad": len(bf_detected),
+                    **{f"{k}_reaching_pad": sum(1 for r in v if r[0]) for k, v in attacks.items()}},
         "disclaimer": "Measured on synthetic procedural faces/spoofs offline; replace with LFW/CelebA-Spoof + ArcFace ONNX for thesis publication.",
     }
 

@@ -18,7 +18,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from auditor.verify_election import verify_bundle
 from gateway import app
 from shared import biometrics, crypto
-from shared.deps import reset_db_singleton
+from shared.accounts import create_account
+from shared.deps import get_db, reset_db_singleton
 from shared.merkle import MerkleTree
 
 
@@ -62,11 +63,14 @@ class TestAmanatVoteEndToEnd(unittest.TestCase):
         pass
 
     def _register_and_login(self, email: str, role: str, code: str):
-        r = self.client.post("/api/v1/identity/register", json={
-            "email": email, "password": "StrongPassword!2026", "full_name": f"User {code}", "student_or_voter_code": code, "role": role
-        })
-        self.assertEqual(r.status_code, 200, r.text)
-        reg = r.json()
+        if role == "voter":
+            r = self.client.post("/api/v1/identity/register", json={
+                "email": email, "password": "StrongPassword!2026", "full_name": f"User {code}", "student_or_voter_code": code, "role": role
+            })
+            self.assertEqual(r.status_code, 200, r.text)
+            reg = r.json()
+        else:
+            reg = create_account(get_db(), email=email, password="StrongPassword!2026", role=role, full_name=code)
         l = self.client.post("/api/v1/identity/login", json={"email": email, "password": "StrongPassword!2026"})
         self.assertEqual(l.status_code, 200, l.text)
         return reg, l.json()["access_token"]
@@ -247,7 +251,7 @@ class TestConcurrentBatching(unittest.TestCase):
 
     def test_parallel_distinct_ballots_are_all_committed_once(self):
         c = self.client
-        c.post("/api/v1/identity/register", json={"email": "adm@x.edu", "password": "StrongPassword!2026", "full_name": "A", "student_or_voter_code": "ADM", "role": "admin"})
+        create_account(get_db(), email="adm@x.edu", password="StrongPassword!2026", role="admin", full_name="A")
         ah = {"Authorization": "Bearer " + c.post("/api/v1/identity/login", json={"email": "adm@x.edu", "password": "StrongPassword!2026"}).json()["access_token"]}
         eid = c.post("/api/v1/tally/elections", headers=ah, json={"title": "Stress", "batch_size": self.BATCH_SIZE}).json()["election_id"]
         cand = c.post(f"/api/v1/tally/elections/{eid}/candidates", headers=ah, json={"name": "A"}).json()["candidate_id"]
@@ -272,7 +276,6 @@ class TestConcurrentBatching(unittest.TestCase):
         self.assertEqual(codes.count(200), self.N_VOTERS, codes)
 
         c.post(f"/api/v1/ballots/batches/flush/{eid}")  # seal any partial batch
-        from shared.deps import get_db
         db = get_db()
         with db.connect("ballot") as conn:
             ballots = {r["commitment_hash"] for r in conn.execute("SELECT commitment_hash FROM anonymous_ballots WHERE election_id = ?", (eid,)).fetchall()}
@@ -295,7 +298,8 @@ class TestLockoutAndStatus(unittest.TestCase):
         self.c = TestClient(app)
 
     def _login(self, email, role, code):
-        r = self.c.post("/api/v1/identity/register", json={"email": email, "password": "StrongPassword!2026", "full_name": code, "student_or_voter_code": code, "role": role}).json()
+        r = (self.c.post("/api/v1/identity/register", json={"email": email, "password": "StrongPassword!2026", "full_name": code, "student_or_voter_code": code, "role": role}).json()
+             if role == "voter" else create_account(get_db(), email=email, password="StrongPassword!2026", role=role, full_name=code))
         tok = self.c.post("/api/v1/identity/login", json={"email": email, "password": "StrongPassword!2026"}).json()["access_token"]
         return r, {"Authorization": f"Bearer {tok}"}
 
@@ -323,3 +327,115 @@ class TestLockoutAndStatus(unittest.TestCase):
     def test_voter_roster_is_admin_only(self):
         _, vh = self._login("v2@x.edu", "voter", "V2")
         self.assertEqual(self.c.get("/api/v1/identity/voters", headers=vh).status_code, 403)
+
+
+def screen_spoof_with_face(seed: int) -> str:
+    """A live-looking face re-photographed off a screen: still has a detectable face, so it reaches PAD."""
+    img = biometrics.decode_image_b64(make_synthetic_live_face(seed))
+    yy, xx = np.meshgrid(np.arange(img.shape[0]), np.arange(img.shape[1]), indexing="ij")
+    moire = (32.0 * np.sin(2 * np.pi * xx / 4.0) * np.sin(2 * np.pi * yy / 4.0)).astype(np.int16)
+    img = np.clip(img.astype(np.int16) + moire[:, :, None], 0, 255).astype(np.uint8)
+    img[10:60, 10:80] = 252
+    return biometrics.encode_image_b64(img)
+
+
+class TestPrivilegedRegistration(unittest.TestCase):
+    def setUp(self):
+        if not os.environ.get("DATABASE_URL"):
+            self.skipTest("DATABASE_URL (PostgreSQL) not set")
+        reset_db_singleton()
+        self.c = TestClient(app)
+
+    def _reg(self, role, email="x@x.edu", pw="StrongPassword!2026"):
+        return self.c.post("/api/v1/identity/register", json={"email": email, "password": pw, "full_name": "N", "student_or_voter_code": "C-1", "role": role})
+
+    def test_anonymous_cannot_self_register_privileged_roles(self):
+        for role in ("admin", "auditor", "researcher"):
+            self.assertEqual(self._reg(role, f"{role}@x.edu").status_code, 403, role)
+        with get_db().connect("identity") as conn:
+            self.assertEqual(conn.execute("SELECT COUNT(*) AS n FROM users").fetchone()["n"], 0)
+
+    def test_voter_registration_still_works_and_enforces_password_length(self):
+        self.assertEqual(self._reg("voter", "v@x.edu").status_code, 200)
+        self.assertEqual(self._reg("voter", "w@x.edu", pw="short").status_code, 422)
+        self.assertEqual(self._reg("voter", "v@x.edu").status_code, 409)
+
+    def test_only_admin_can_create_privileged_accounts_and_it_is_audited(self):
+        create_account(get_db(), email="root@x.edu", password="StrongPassword!2026", role="admin", full_name="Root")
+        self._reg("voter", "v@x.edu")
+        tok = lambda e: {"Authorization": "Bearer " + self.c.post("/api/v1/identity/login", json={"email": e, "password": "StrongPassword!2026"}).json()["access_token"]}
+        body = {"email": "aud@x.edu", "password": "StrongPassword!2026", "role": "auditor", "full_name": "Aud"}
+        self.assertEqual(self.c.post("/api/v1/identity/users", headers=tok("v@x.edu"), json=body).status_code, 403)
+        self.assertEqual(self.c.post("/api/v1/identity/users", json=body).status_code, 401)
+        self.assertEqual(self.c.post("/api/v1/identity/users", headers=tok("root@x.edu"), json=body).status_code, 200)
+        self.assertEqual(self.c.post("/api/v1/identity/login", json={"email": "aud@x.edu", "password": "StrongPassword!2026"}).json()["role"], "auditor")
+        self.assertEqual(self.c.post("/api/v1/identity/users", headers=tok("root@x.edu"), json={**body, "email": "v2@x.edu", "role": "voter"}).status_code, 400)
+        with get_db().connect("audit") as conn:
+            self.assertEqual(conn.execute("SELECT COUNT(*) AS n FROM audit_logs WHERE action = 'privileged_account_created'").fetchone()["n"], 1)
+
+
+class TestFaceDetectionAndNoOracle(unittest.TestCase):
+    def setUp(self):
+        if not os.environ.get("DATABASE_URL"):
+            self.skipTest("DATABASE_URL (PostgreSQL) not set")
+        reset_db_singleton()
+        self.c = TestClient(app)
+        self.c.post("/api/v1/identity/register", json={"email": "v@x.edu", "password": "StrongPassword!2026", "full_name": "V", "student_or_voter_code": "V-1", "role": "voter"})
+        self.h = {"Authorization": "Bearer " + self.c.post("/api/v1/identity/login", json={"email": "v@x.edu", "password": "StrongPassword!2026"}).json()["access_token"]}
+
+    def _enrol(self, seed=5):
+        r = self.c.post("/api/v1/identity/enroll-face", headers=self.h, json={"image_b64": make_synthetic_live_face(seed), "second_frame_b64": make_synthetic_live_face(seed, shift_px=2)})
+        self.assertEqual(r.status_code, 200, r.text)
+        return r
+
+    def test_frames_without_a_face_are_never_accepted(self):
+        rng = np.random.default_rng(0)
+        fake_camera = np.zeros((480, 640, 3), np.uint8) + np.array([0, 140, 0], np.uint8)   # test pattern, no face
+        for name, img in {"fake camera": fake_camera, "noise": rng.integers(0, 255, (480, 640, 3), dtype=np.uint8), "flat": np.full((480, 640, 3), 128, np.uint8)}.items():
+            a = biometrics.assess_biometric(img, img)
+            self.assertFalse(a.face_ok, name)
+            b64 = biometrics.encode_image_b64(img)
+            r = self.c.post("/api/v1/identity/enroll-face", headers=self.h, json={"image_b64": b64, "second_frame_b64": b64})
+            self.assertEqual(r.status_code, 422, name)
+            self.assertIn("No face", r.text)
+
+    def test_verify_with_no_face_is_rejected_and_logged_without_crashing(self):
+        self._enrol()
+        blank = biometrics.encode_image_b64(np.full((480, 640, 3), 128, np.uint8))
+        r = self.c.post("/api/v1/identity/verify-face", headers=self.h, json={"image_b64": blank, "second_frame_b64": blank})
+        self.assertEqual(r.status_code, 403)
+        with get_db().connect("identity") as conn:
+            self.assertEqual(conn.execute("SELECT decision FROM verification_logs").fetchone()["decision"], "rejected_quality")
+
+    def test_multiple_faces_are_rejected(self):
+        both = np.hstack([biometrics.decode_image_b64(make_synthetic_live_face(1)), biometrics.decode_image_b64(make_synthetic_live_face(2))])
+        self.assertEqual(biometrics.assess_biometric(both).face_count, 2)
+        b64 = biometrics.encode_image_b64(both)
+        r = self.c.post("/api/v1/identity/enroll-face", headers=self.h, json={"image_b64": b64, "second_frame_b64": b64})
+        self.assertEqual(r.status_code, 422)
+        self.assertIn("More than one face", r.text)
+
+    def test_rejections_expose_no_scores_flags_or_reasons(self):
+        self._enrol()
+        spoof = screen_spoof_with_face(5)
+        self.assertTrue(biometrics.assess_biometric(biometrics.decode_image_b64(spoof)).face_ok, "spoof must reach PAD for this test to mean anything")
+        r = self.c.post("/api/v1/identity/verify-face", headers=self.h, json={"image_b64": spoof, "second_frame_b64": spoof})
+        self.assertEqual(r.status_code, 403)
+        self.assertEqual(r.json(), {"detail": {"decision": "rejected", "fallback_available": True}})
+        # the real reason is still recorded server-side for operators and experiments
+        with get_db().connect("identity") as conn:
+            row = conn.execute("SELECT decision, pad_passed, pad_score FROM verification_logs").fetchone()
+        self.assertEqual(row["decision"], "rejected_pad")
+        self.assertFalse(row["pad_passed"])
+
+    def test_successful_responses_do_not_return_scores(self):
+        self.assertEqual(set(self._enrol().json()), {"status", "embedding_backend", "raw_image_retained"})
+        ok = self.c.post("/api/v1/identity/verify-face", headers=self.h, json={"image_b64": make_synthetic_live_face(5), "second_frame_b64": make_synthetic_live_face(5, shift_px=2)})
+        self.assertEqual(ok.status_code, 200, ok.text)
+        self.assertEqual(ok.json(), {"decision": "accepted"})
+
+    def test_enroll_pad_failure_is_generic(self):
+        spoof = screen_spoof_with_face(9)
+        r = self.c.post("/api/v1/identity/enroll-face", headers=self.h, json={"image_b64": spoof, "second_frame_b64": spoof})
+        self.assertEqual(r.status_code, 422)
+        self.assertEqual(r.json()["detail"], {"error": "Liveness check failed. Please retry with a live face."})

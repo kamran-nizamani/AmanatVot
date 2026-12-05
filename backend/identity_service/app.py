@@ -13,6 +13,7 @@ from pydantic import BaseModel
 from shared.auth import create_access_token, hash_password, verify_password
 from shared.biometrics import assess_biometric, cosine_similarity, decode_image_b64
 from shared.crypto import decrypt_template, encrypt_template
+from shared.accounts import PRIVILEGED_ROLES, AccountExists, create_account
 from shared.db import IntegrityError, utc_now_iso
 from shared.deps import get_db, require_role, require_user
 
@@ -54,27 +55,54 @@ class FallbackApproveRequest(BaseModel):
 
 @router.post("/register")
 def register(req: RegisterRequest):
-    if req.role not in ("voter", "admin", "auditor", "researcher"):
-        raise HTTPException(status_code=400, detail="Invalid role")
-    db = get_db()
-    user_id = str(uuid.uuid4())
-    voter_id = str(uuid.uuid4())
-    now = utc_now_iso()
-    pw_hash = hash_password(req.password)
+    """Public self-registration creates VOTER accounts only.
+
+    Admin / auditor / researcher accounts are created by an existing admin (POST /users) or by
+    the operator with scripts/create_account.py, never by an anonymous caller.
+    """
+    if req.role != "voter":
+        raise HTTPException(status_code=403, detail="Self-registration is for voters only. Privileged accounts are created by an administrator.")
     try:
-        with db.connect("identity", immediate=True) as conn:
-            conn.execute(
-                "INSERT INTO users (id, email, password_hash, role, is_active, created_at) VALUES (?, ?, ?, ?, TRUE, ?)",
-                (user_id, req.email.lower().strip(), pw_hash, req.role, now),
-            )
-            if req.role == "voter":
-                conn.execute(
-                    "INSERT INTO voters (id, user_id, student_or_voter_code, full_name, enrollment_status, created_at) VALUES (?, ?, ?, ?, 'pending', ?)",
-                    (voter_id, user_id, req.student_or_voter_code.strip(), req.full_name.strip(), now),
-                )
-    except IntegrityError:
-        raise HTTPException(status_code=409, detail="Email or voter code already registered")
-    return {"user_id": user_id, "voter_id": voter_id if req.role == "voter" else None, "role": req.role}
+        return create_account(get_db(), email=req.email, password=req.password, role="voter",
+                              full_name=req.full_name, code=req.student_or_voter_code)
+    except AccountExists as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
+class CreateUserRequest(BaseModel):
+    email: str
+    password: str
+    role: str
+    full_name: str = ""
+
+
+@router.post("/users")
+def create_privileged_user(req: CreateUserRequest, claims=Depends(require_user)):
+    """Admin-only creation of admin / auditor / researcher accounts."""
+    require_role(claims, ("admin",))
+    if req.role not in PRIVILEGED_ROLES:
+        raise HTTPException(status_code=400, detail="Use self-registration for voters")
+    try:
+        res = create_account(get_db(), email=req.email, password=req.password, role=req.role, full_name=req.full_name)
+    except AccountExists as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    get_db_audit_event(claims["sub"], req.role)
+    return res
+
+
+def get_db_audit_event(actor_user_id: str, created_role: str) -> None:
+    """Record privileged-account creation (no personal data) in the audit log."""
+    import json as _json
+    db = get_db()
+    with db.connect("audit") as conn:
+        conn.execute(
+            "INSERT INTO audit_logs (id, service_name, action, resource_id, actor_role, details_json, created_at) VALUES (?, 'identity_service', 'privileged_account_created', ?, 'admin', ?, ?)",
+            (str(uuid.uuid4()), actor_user_id, _json.dumps({"created_role": created_role}), utc_now_iso()),
+        )
 
 
 @router.post("/login")
@@ -100,10 +128,14 @@ def enroll_face(req: FacePayload, claims=Depends(require_user)):
     img = decode_image_b64(req.image_b64)
     img2 = decode_image_b64(req.second_frame_b64) if req.second_frame_b64 else None
     assessment = assess_biometric(img, second_frame=img2, pad_threshold=PAD_THRESHOLD)
+    if not assessment.face_ok:
+        detail = "More than one face is visible. Only you should be in the frame." if assessment.face_count > 1 else "No face was detected. Face the camera in good light."
+        raise HTTPException(status_code=422, detail={"error": detail})
     if not assessment.quality_passed:
-        raise HTTPException(status_code=422, detail={"error": "Face quality check failed", "metrics": assessment.metrics})
+        raise HTTPException(status_code=422, detail={"error": "Image quality is too low. Use better lighting and hold still."})
     if not assessment.pad_passed:
-        raise HTTPException(status_code=422, detail={"error": "Presentation attack detected during enrollment", "flags": assessment.pad_flags, "pad_score": assessment.pad_score})
+        # Deliberately no flags or scores: they would tell an attacker which cue to defeat.
+        raise HTTPException(status_code=422, detail={"error": "Liveness check failed. Please retry with a live face."})
 
     ct_b64, nonce_b64 = encrypt_template(assessment.embedding.tobytes(), voter_id, TEMPLATE_MASTER_KEY)
     now = utc_now_iso()
@@ -119,13 +151,7 @@ def enroll_face(req: FacePayload, claims=Depends(require_user)):
             (str(uuid.uuid4()), voter_id, ct_b64, nonce_b64, assessment.embedding_backend, assessment.quality_score, assessment.pad_score, now),
         )
         conn.execute("UPDATE voters SET enrollment_status = 'enrolled' WHERE id = ?", (voter_id,))
-    return {
-        "status": "enrolled",
-        "quality_score": assessment.quality_score,
-        "pad_score": assessment.pad_score,
-        "embedding_backend": assessment.embedding_backend,
-        "raw_image_retained": False,
-    }
+    return {"status": "enrolled", "embedding_backend": assessment.embedding_backend, "raw_image_retained": False}
 
 
 @router.post("/verify-face")
@@ -150,11 +176,13 @@ def verify_face(req: FacePayload, claims=Depends(require_user)):
     img2 = decode_image_b64(req.second_frame_b64) if req.second_frame_b64 else None
     assessment = assess_biometric(img, second_frame=img2, pad_threshold=PAD_THRESHOLD)
 
-    stored_bytes = decrypt_template(tmpl["encrypted_embedding"], tmpl["nonce_b64"], voter_id, TEMPLATE_MASTER_KEY)
-    stored_emb = np.frombuffer(stored_bytes, dtype=np.float32)
-    sim = cosine_similarity(stored_emb, assessment.embedding)
+    sim = 0.0
+    if assessment.face_ok:
+        stored_bytes = decrypt_template(tmpl["encrypted_embedding"], tmpl["nonce_b64"], voter_id, TEMPLATE_MASTER_KEY)
+        stored_emb = np.frombuffer(stored_bytes, dtype=np.float32)
+        sim = cosine_similarity(stored_emb, assessment.embedding) if stored_emb.shape == assessment.embedding.shape else 0.0
 
-    if not assessment.quality_passed:
+    if not assessment.face_ok or not assessment.quality_passed:
         decision = "rejected_quality"
     elif not assessment.pad_passed:
         decision = "rejected_pad"
@@ -177,17 +205,10 @@ def verify_face(req: FacePayload, claims=Depends(require_user)):
             conn.execute("UPDATE voters SET failed_attempts = ?, locked_until = ? WHERE id = ?", (new_fails, locked_until, voter_id))
 
     if decision != "accepted":
-        raise HTTPException(
-            status_code=403,
-            detail={
-                "decision": decision,
-                "similarity_score": round(sim, 4),
-                "pad_score": assessment.pad_score,
-                "pad_flags": assessment.pad_flags,
-                "fallback_available": True,
-            },
-        )
-    return {"decision": "accepted", "similarity_score": round(sim, 4), "pad_score": assessment.pad_score, "quality_score": assessment.quality_score}
+        # The precise reason (quality / liveness / mismatch), scores and flags stay in verification_logs.
+        # Returning them would give an attacker an oracle for tuning a spoof.
+        raise HTTPException(status_code=403, detail={"decision": "rejected", "fallback_available": True})
+    return {"decision": "accepted"}
 
 
 @router.post("/fallback/request")

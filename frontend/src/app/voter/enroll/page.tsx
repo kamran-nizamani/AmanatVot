@@ -14,10 +14,10 @@ function Body({ token }: { token: string }) {
     setBusy(true); setMsg(null);
     try {
       const r = await api.enrollFace(token, a, b);
-      setMsg({ tone: "success", text: `Template enrolled (quality ${r.quality_score}, liveness ${r.pad_score}, backend ${r.embedding_backend}). No image was stored.` });
+      setMsg({ tone: "success", text: `Face template enrolled (${r.embedding_backend}). No image was stored.` });
     } catch (e) {
-      const d = e instanceof ApiError ? e.detail : null;
-      setMsg({ tone: "error", text: typeof d === "object" && d ? `${(d as { error?: string }).error ?? "Enrollment rejected"}${(d as { flags?: string[] }).flags?.length ? ` (${(d as { flags: string[] }).flags.join(", ")})` : ""}` : (e as Error).message });
+      // The server returns a short, deliberately non-technical reason (no scores or attack flags).
+      setMsg({ tone: "error", text: e instanceof ApiError ? e.message : (e as Error).message });
     } finally { setBusy(false); }
   }
   return (
