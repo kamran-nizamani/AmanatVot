@@ -16,6 +16,11 @@ AmanatVote integrates six research-driven components in a modular monorepo:
 # 1. Install backend dependencies
 cd backend && pip install -r requirements.txt
 
+# 1b. Secrets. Services are fail-closed (AMANATVOTE_ENV defaults to production) and refuse to start
+#     without them. Generate real ones:    python scripts/generate_keys.py
+#     For local development/tests only:    export AMANATVOTE_ENV=development   (insecure deterministic keys)
+#     Encrypt election keys created by older versions:  python scripts/encrypt_election_keys.py
+
 # 2. Run database migrations against Neon PostgreSQL
 export DATABASE_URL="postgresql://user:pass@ep-xxx.neon.tech/amanatvote?sslmode=require"
 (cd ../database && alembic upgrade head)

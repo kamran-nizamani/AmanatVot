@@ -13,11 +13,13 @@ from pydantic import BaseModel
 from shared.auth import create_access_token, hash_password, verify_password
 from shared.biometrics import assess_biometric, cosine_similarity, decode_image_b64
 from shared.crypto import decrypt_template, encrypt_template
+from shared.secrets_config import require_secret
 from shared.accounts import PRIVILEGED_ROLES, AccountExists, create_account
 from shared.db import IntegrityError, utc_now_iso
+from shared.ratelimit import account_login_allowed, install_rate_limit
 from shared.deps import get_db, require_role, require_user
 
-TEMPLATE_MASTER_KEY = os.environ.get("TEMPLATE_ENC_KEY", "amanatvote-template-master-key-dev").encode("utf-8")
+TEMPLATE_MASTER_KEY = require_secret("TEMPLATE_ENC_KEY")
 MAX_FAILED_ATTEMPTS = 5
 LOCKOUT_MINUTES = 15
 MATCH_THRESHOLD = float(os.environ.get("BIOMETRIC_MATCH_THRESHOLD", "0.78"))
@@ -107,6 +109,9 @@ def get_db_audit_event(actor_user_id: str, created_role: str) -> None:
 
 @router.post("/login")
 def login(req: LoginRequest):
+    allowed, retry = account_login_allowed(req.email)
+    if not allowed:
+        raise HTTPException(status_code=429, detail="Too many login attempts for this account. Try again later.", headers={"Retry-After": str(retry)})
     db = get_db()
     with db.connect("identity") as conn:
         user = conn.execute("SELECT * FROM users WHERE email = ?", (req.email.lower().strip(),)).fetchone()
@@ -294,4 +299,5 @@ def biometric_stats(claims=Depends(require_user)):
 
 
 app = FastAPI(title="AmanatVote Identity Service")
+install_rate_limit(app)
 app.include_router(router)

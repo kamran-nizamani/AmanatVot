@@ -1,6 +1,8 @@
 """Module 5: Independent Merkle Audit Engine (FastAPI microservice)."""
 from __future__ import annotations
 
+import base64
+import hashlib
 import json
 import os
 import uuid
@@ -9,14 +11,36 @@ from typing import List
 from fastapi import APIRouter, FastAPI, HTTPException
 from pydantic import BaseModel
 
-from shared.crypto import generate_ed25519_keypair, sign_ed25519
+from shared.crypto import ed25519_public_pem, generate_ed25519_keypair, sign_ed25519
+from shared.secrets_config import is_dev
 from shared.db import utc_now_iso
+from shared.ratelimit import install_rate_limit
 from shared.deps import get_db
 from shared.merkle import MerkleTree
 
-_AUDIT_PRIV_PEM, _AUDIT_PUB_PEM = generate_ed25519_keypair()
+
+
+def _load_audit_key() -> tuple[str, str]:
+    """Checkpoint-signing key. Production requires AUDIT_SIGNING_KEY_B64 (base64 PKCS8 PEM) so the
+    key survives restarts and auditors can pin one public key; development generates an ephemeral one."""
+    raw = os.environ.get("AUDIT_SIGNING_KEY_B64", "").strip()
+    if raw:
+        pem = base64.b64decode(raw).decode("utf-8")
+        return pem, ed25519_public_pem(pem)
+    if is_dev():
+        return generate_ed25519_keypair()
+    raise RuntimeError("AUDIT_SIGNING_KEY_B64 is not set. Generate one with scripts/generate_keys.py (checkpoints must be signed by a stable key).")
+
+
+_AUDIT_PRIV_PEM, _AUDIT_PUB_PEM = _load_audit_key()
 
 router = APIRouter(prefix="/api/v1/audit", tags=["audit"])
+
+
+@router.get("/public-key")
+def audit_public_key():
+    """The checkpoint-verification key. Auditors should pin this fingerprint out of band."""
+    return {"public_key_pem": _AUDIT_PUB_PEM, "sha256_fingerprint": hashlib.sha256(_AUDIT_PUB_PEM.encode()).hexdigest()}
 
 
 class CommitBatchRequest(BaseModel):
@@ -121,4 +145,5 @@ def export_integrity_bundle(election_id: str):
 
 
 app = FastAPI(title="AmanatVote Audit Service")
+install_rate_limit(app)
 app.include_router(router)

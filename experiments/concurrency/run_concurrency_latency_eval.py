@@ -5,6 +5,10 @@ Runs live against the real AmanatVote FastAPI services + isolated SQLite schemas
 """
 from __future__ import annotations
 
+import os
+os.environ.setdefault("AMANATVOTE_ENV", "development")
+os.environ.setdefault("AMANATVOTE_RATE_LIMIT", "off")
+
 import concurrent.futures
 import json
 import sys

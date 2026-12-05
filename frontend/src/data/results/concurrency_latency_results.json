@@ -3,14 +3,14 @@
   "data_source": "live_fastapi_postgresql_benchmark",
   "ballots_submitted": 29,
   "token_verify_latency_ms": {
-    "p50": 0.184,
-    "p95": 0.204,
-    "mean": 0.189
+    "p50": 0.186,
+    "p95": 0.223,
+    "mean": 0.196
   },
   "ballot_submit_latency_ms": {
-    "p50": 4.707,
-    "p95": 7.804,
-    "mean": 5.102
+    "p50": 5.514,
+    "p95": 8.442,
+    "mean": 6.049
   },
   "concurrent_duplicate_attack": {
     "parallel_threads": 10,

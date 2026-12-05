@@ -8,9 +8,11 @@ from audit_service.app import router as audit_router
 from ballot_service.app import router as ballot_router
 from credential_service.app import router as credential_router
 from identity_service.app import router as identity_router
+from shared.ratelimit import install_rate_limit
 from tally_service.app import router as tally_router
 
 app = FastAPI(title="AmanatVote Platform Gateway", version="1.0.0")
+install_rate_limit(app)   # added first = inside CORS, so 429 responses still carry CORS headers
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[o.strip() for o in os.environ.get("CORS_ORIGINS", "http://localhost:3000").split(",") if o.strip()],

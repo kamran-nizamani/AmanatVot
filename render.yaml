@@ -1,3 +1,5 @@
+# Generate every secret with `python backend/scripts/generate_keys.py` (services refuse to start without them).
+# AMANATVOTE_ENV defaults to production, which is fail-closed. TRUST_PROXY=1 is correct behind Render's proxy.
 # JWT_SECRET must be the SAME value on every service (they all verify the same tokens).
 # Set it once in a Render environment group; do not use generateValue per service.
 services:
@@ -10,6 +12,8 @@ services:
     envVars:
       - key: DATABASE_URL
         sync: false
+      - key: TRUST_PROXY
+        value: "1"
       - key: JWT_SECRET
         sync: false
       - key: TEMPLATE_ENC_KEY
@@ -23,7 +27,11 @@ services:
     envVars:
       - key: DATABASE_URL
         sync: false
+      - key: TRUST_PROXY
+        value: "1"
       - key: JWT_SECRET
+        sync: false
+      - key: BLIND_KEY_KEK
         sync: false
   - type: web
     name: amanatvote-ballot
@@ -34,6 +42,8 @@ services:
     envVars:
       - key: DATABASE_URL
         sync: false
+      - key: TRUST_PROXY
+        value: "1"
       - key: JWT_SECRET
         sync: false
   - type: web
@@ -45,7 +55,13 @@ services:
     envVars:
       - key: DATABASE_URL
         sync: false
+      - key: TRUST_PROXY
+        value: "1"
       - key: JWT_SECRET
+        sync: false
+      - key: BLIND_KEY_KEK
+        sync: false
+      - key: TALLY_KEY_KEK
         sync: false
   - type: web
     name: amanatvote-audit
@@ -56,5 +72,9 @@ services:
     envVars:
       - key: DATABASE_URL
         sync: false
+      - key: TRUST_PROXY
+        value: "1"
       - key: JWT_SECRET
+        sync: false
+      - key: AUDIT_SIGNING_KEY_B64
         sync: false

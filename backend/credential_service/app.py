@@ -9,7 +9,12 @@ from pydantic import BaseModel
 
 from shared.crypto import load_rsa_private_numbers, load_rsa_public_numbers, sign_blinded
 from shared.db import utc_bucket_iso
+from shared.ratelimit import install_rate_limit
 from shared.deps import get_db, require_role, require_user
+from shared.keyvault import BLIND, KeyVaultError, unseal_pem
+from shared.secrets_config import require_secret
+
+BLIND_KEK = require_secret("BLIND_KEY_KEK")
 
 router = APIRouter(prefix="/api/v1/credentials", tags=["credentials"])
 
@@ -90,7 +95,11 @@ def issue_blind_credential(req: BlindIssueRequest, claims=Depends(require_user))
     if duplicate:
         raise HTTPException(status_code=409, detail="Credential already issued for this voter in this election")
 
-    n, _e, d = load_rsa_private_numbers(election["blind_private_key_pem"])
+    try:
+        blind_pem = unseal_pem(election["blind_private_key_pem"], BLIND_KEK, BLIND, req.election_id)
+    except KeyVaultError as exc:
+        raise HTTPException(status_code=500, detail=f"Signing key unavailable: {exc}")
+    n, _e, d = load_rsa_private_numbers(blind_pem)
     blind_sig = sign_blinded(blinded_int, d, n)
 
     return {
@@ -101,4 +110,5 @@ def issue_blind_credential(req: BlindIssueRequest, claims=Depends(require_user))
 
 
 app = FastAPI(title="AmanatVote Credential Service")
+install_rate_limit(app)
 app.include_router(router)

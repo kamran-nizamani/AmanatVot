@@ -20,6 +20,7 @@ from shared.crypto import (
     verify_unblinded_signature,
 )
 from shared.db import utc_bucket_iso
+from shared.ratelimit import install_rate_limit
 from shared.deps import get_db
 
 router = APIRouter(prefix="/api/v1/ballots", tags=["ballots"])
@@ -197,4 +198,5 @@ def list_batches(election_id: str):
 
 
 app = FastAPI(title="AmanatVote Ballot Service")
+install_rate_limit(app)
 app.include_router(router)

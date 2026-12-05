@@ -10,7 +10,14 @@ from pydantic import BaseModel
 from ballot_service.app import _flush_pending_batch
 from shared.crypto import decrypt_ballot_payload, generate_blind_rsa_keypair
 from shared.db import utc_now_iso
+from shared.ratelimit import install_rate_limit
 from shared.deps import get_db, require_role, require_user
+from shared.keyvault import BLIND, TALLY, KeyVaultError, seal_pem, unseal_pem
+from shared.secrets_config import require_secret
+
+# Separate key-encryption keys: the credential service needs only BLIND_KEY_KEK, never TALLY_KEY_KEK.
+BLIND_KEK = require_secret("BLIND_KEY_KEK")
+TALLY_KEK = require_secret("TALLY_KEY_KEK")
 
 router = APIRouter(prefix="/api/v1/tally", tags=["tally"])
 
@@ -46,7 +53,8 @@ def create_election(req: CreateElectionRequest, claims=Depends(require_user)):
             """INSERT INTO elections (id, title, description, status, batch_size, batch_window_sec,
                blind_public_key_pem, blind_private_key_pem, tally_public_key_pem, tally_private_key_pem, created_at)
                VALUES (?, ?, ?, 'draft', ?, ?, ?, ?, ?, ?, ?)""",
-            (election_id, req.title, req.description, req.batch_size, req.batch_window_sec, blind_pub, blind_priv, tally_pub, tally_priv, now),
+            (election_id, req.title, req.description, req.batch_size, req.batch_window_sec, blind_pub,
+             seal_pem(blind_priv, BLIND_KEK, BLIND, election_id), tally_pub, seal_pem(tally_priv, TALLY_KEK, TALLY, election_id), now),
         )
     return {"election_id": election_id, "title": req.title, "status": "draft", "batch_size": req.batch_size}
 
@@ -130,13 +138,17 @@ def tally_election(election_id: str, claims=Depends(require_user)):
             raise HTTPException(status_code=400, detail="Election must be closed before tallying")
         candidates = conn.execute("SELECT id, name FROM candidates WHERE election_id = ?", (election_id,)).fetchall()
         cand_map = {c["id"]: c["name"] for c in candidates}
+    try:
+        tally_key_pem = unseal_pem(election["tally_private_key_pem"], TALLY_KEK, TALLY, election_id)
+    except KeyVaultError as exc:
+        raise HTTPException(status_code=500, detail=f"Tally key unavailable: {exc}")
 
     with db.connect("ballot") as conn:
         ballots = conn.execute("SELECT encrypted_ballot FROM anonymous_ballots WHERE election_id = ?", (election_id,)).fetchall()
 
     counts = Counter()
     for b in ballots:
-        dec = decrypt_ballot_payload(election_id, b["encrypted_ballot"], election["tally_private_key_pem"])
+        dec = decrypt_ballot_payload(election_id, b["encrypted_ballot"], tally_key_pem)
         cid = dec["candidate_id"]
         if cid in cand_map:
             counts[cid] += 1
@@ -174,4 +186,5 @@ def get_results(election_id: str):
 
 
 app = FastAPI(title="AmanatVote Tally Service")
+install_rate_limit(app)
 app.include_router(router)

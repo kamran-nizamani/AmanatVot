@@ -175,6 +175,15 @@ def generate_ed25519_keypair() -> Tuple[str, str]:
     return priv_pem, pub_pem
 
 
+def ed25519_public_pem(priv_pem: str) -> str:
+    priv = serialization.load_pem_private_key(priv_pem.encode("utf-8"), password=None)
+    if not isinstance(priv, ed25519.Ed25519PrivateKey):
+        raise ValueError("Not an Ed25519 private key")
+    return priv.public_key().public_bytes(
+        encoding=serialization.Encoding.PEM, format=serialization.PublicFormat.SubjectPublicKeyInfo
+    ).decode("utf-8")
+
+
 def sign_ed25519(message: bytes, priv_pem: str) -> str:
     priv = serialization.load_pem_private_key(priv_pem.encode("utf-8"), password=None)
     return base64.b64encode(priv.sign(message)).decode("ascii")

@@ -31,5 +31,5 @@ AmanatVote uses **Neon PostgreSQL** with five logically and permissionally separ
 
 ## 4. Known gaps
 - The credential service reads `identity_schema.voters` (biometric-verified flag) and the tally service writes `credential_schema.election_eligibility`, so in dedicated-login mode those services need a second DSN. A cleaner design would pass a signed clearance token instead.
-- Election private keys (blind-signing and tally) are still stored unencrypted in `tally_schema.elections`. Encrypting them with a KMS/envelope key is the next hardening step.
+- Election private keys (blind-signing and tally) are stored encrypted (`enc:v1:` AES-256-GCM, HKDF-derived key, AAD = `election_id|purpose`) under separate key-encryption keys (`BLIND_KEY_KEK`, `TALLY_KEY_KEK`) held in the environment, not the database. A database-only compromise therefore does not reveal them; compromise of the service environment still does. KEKs are static env secrets, not a KMS/HSM, and there is no automated KEK rotation. Rows created before this change are converted with `python scripts/encrypt_election_keys.py`.
 - Timestamps are `TIMESTAMPTZ`; "bucket" columns hold 5-minute-coarsened values.

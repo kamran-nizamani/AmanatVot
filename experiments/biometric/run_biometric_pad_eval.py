@@ -6,6 +6,10 @@ phone-screen Moire replay, static frame replay). Explicitly labeled as synthetic
 """
 from __future__ import annotations
 
+import os
+os.environ.setdefault("AMANATVOTE_ENV", "development")
+os.environ.setdefault("AMANATVOTE_RATE_LIMIT", "off")
+
 import json
 import sys
 from pathlib import Path
